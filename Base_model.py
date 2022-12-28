@@ -1,3 +1,8 @@
+"""
+This is a general p-median problem 
+
+
+"""
 # import the Gurobi Python module
 import gurobipy as gp
 import Parser 

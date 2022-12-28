@@ -1,1 +1,3 @@
-# P-median-with-radius-reformulation
+# P Median Problem with Radius Reformulation 
+
+This problem is solved using 

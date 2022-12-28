@@ -1,5 +1,6 @@
 """ 
-Imports the params from the Params.py and begins generating the model. 
+Imports the params from the Params.py and begins generating the model for
+P-median problem with radius formulation. 
 
 """
 import Parser 

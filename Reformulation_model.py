@@ -8,6 +8,7 @@ from gurobipy import *
 
 n,m,p, d, D, Gi, temp = Parser.generate_params("pmed1")
 
+
 epsilon = 1e-6
 
 # Initialize model

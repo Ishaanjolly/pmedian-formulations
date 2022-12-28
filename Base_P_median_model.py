@@ -9,7 +9,12 @@ import Parser
 
 n, m, p, d, D, Gi, temp = Parser.generate_params("pmed1")
 
-
+d_new = {}
+for i in range(n): 
+    d_new[i] = {}
+    for j in range(n): 
+        d_new[i][j] = d[i][j]
+print(d_new)
 
 # create a new model
 m = gp.Model() # Model object 
@@ -24,7 +29,7 @@ for i in range(n):
 m.update()
 
 # define the objective function
-m.setObjective(gp.quicksum(d[i][j]*x[i][j] for i in range(n) for j in range(n)), sense=gp.GRB.MINIMIZE)
+m.setObjective(gp.quicksum(d_new[i][j]*x[i][j] for i in range(n) for j in range(n)), sense=gp.GRB.MINIMIZE)
 m.update()
 # define the constraints
 for i in range(n):
@@ -55,3 +60,5 @@ for i in range(n):
 
 non_repeated_list = set(facilites_with_custs)
 print(non_repeated_list)
+
+#TODO: Facilities that are open are not being used.. 

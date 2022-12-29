@@ -12,13 +12,13 @@ n,m,p, d, D, Gi, temp = Parser.generate_params("pmed1")
 epsilon = 1e-6
 
 # Initialize model
-model = Model("patterns")
+model = Model()
 
 # Create variables
 y = {}
 z = {}
 for i in range(n):
-    y[i] = model.addVar(vtype=GRB.BINARY)
+    y[i] = model.addVar(lb=0.0, ub= 1.0, vtype=GRB.BINARY)
     z[i] = {}
     for k in range(Gi[i]-1):
         z[i][k] = model.addVar(lb=0.0, vtype=GRB.CONTINUOUS)
@@ -61,7 +61,22 @@ for i in range(n):
         print("z[{},{}] = {}".format(i, k, z[i][k].x))
         
 for i in range(n): 
-    print("y[{}] = {}".format(i, y[i].x))
+    if y[i].x > 0.5: 
+        print(f"Open facilities are {i} ")
+        print("y[{}] = {}".format(i, y[i].x))
+
+# y[6] = 1.0
+# y[12] = 1.0
+# y[64] = 1.0
+# y[90] = 1.0
+# y[98] = 1.0
+
+# Open facilities are 37 
+# Open facilities are 39 
+# Open facilities are 48 
+# Open facilities are 49 
+# Open facilities are 95 
+
 
 
 

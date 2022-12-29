@@ -28,12 +28,17 @@ def generate_params(path: str):
         d = np.array([[0] * (n+1) for _ in range(n+1)])
         #print(d.shape)
         for i, j, k in zip(x,y,line):
+            #if (i ==1, j ==29, k ==6): 
+            
             d[i][j] = k # Lower triangular 
             d[j][i] = k # Upper triangular 
             d[i][i] = 0 # Diagonal should be 0  
+            
     
         d = np.delete(d,(0), axis =0) # Remove the first row 
-        d = np.delete(d, (0), axis = 1) # Remove the first column 
+        d = np.delete(d,(0), axis = 1) # Remove the first column 
+        
+        d = floyd_marshall_cost_matrix(d)
         
         D = []
         Gi = [[] for _ in range(n)]
@@ -49,10 +54,41 @@ def generate_params(path: str):
     return n,m,p, d, D, Gi,temp 
 
 
+
+
+def floyd_marshall_cost_matrix(d: np.array, verbose = False): 
+    """ 
+    Shortage of time called for quick generation of floyd_mashall_cost_matrix
+    
+    """
+    
+    v = len(d)
+
+    # path reconstruction matrix
+    p = np.zeros(d.shape)
+    for i in range(0,v):
+        for j in range(0,v):
+            p[i,j] = i
+            if (i != j and d[i,j] == 0): 
+                p[i,j] = -30000 
+                d[i,j] = 30000 # set zeros to any large number which is bigger then the longest way
+
+    for k in range(0,v):
+        for i in range(0,v):
+            for j in range(0,v):
+                if d[i,j] > d[i,k] + d[k,j]:
+                    d[i,j] = d[i,k] + d[k,j]
+                    p[i,j] = p[k,j]
+                    
+
+    # show p matrix
+    if verbose: 
+        print(p[0])
+        
+    return d
     
 
-
-
-
+n,m,p, d, D, Gi,temp  = generate_params("pmed1")
+#print(d[0])
 
 

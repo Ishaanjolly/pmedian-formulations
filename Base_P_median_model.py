@@ -61,4 +61,11 @@ for i in range(n):
 non_repeated_list = set(facilites_with_custs)
 print(non_repeated_list)
 
-#TODO: Facilities that are open are not being used.. 
+
+# y[6] = 1.0
+# y[12] = 1.0
+# y[64] = 1.0
+# y[90] = 1.0
+# y[98] = 1.0
+
+

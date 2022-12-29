@@ -67,5 +67,3 @@ print(non_repeated_list)
 # y[64] = 1.0
 # y[90] = 1.0
 # y[98] = 1.0
-
-

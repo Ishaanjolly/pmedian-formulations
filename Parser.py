@@ -8,7 +8,7 @@ import time
 import copy
 from typing import List, Tuple
 
-def generate_params(path: str): 
+def generate_params(path: str, verbose = False): 
     """ 
     Generates parameters d, D, G from the paper. 
     
@@ -25,7 +25,8 @@ def generate_params(path: str):
         y = [int(read_lines[i].split()[1]) for i in range(1, m)]
         line = [int(read_lines[i].split()[2]) for i in range(1, m)]
         
-        d = np.array([[0] * (n+1) for _ in range(n+1)])
+        d = np.array([[np.inf] * (n+1) for _ in range(n+1)])
+        
         #print(d.shape)
         for i, j, k in zip(x,y,line):
             #if (i ==1, j ==29, k ==6): 
@@ -37,8 +38,9 @@ def generate_params(path: str):
     
         d = np.delete(d,(0), axis =0) # Remove the first row 
         d = np.delete(d,(0), axis = 1) # Remove the first column 
-        
-        d = floyd_marshall_cost_matrix(d)
+        if verbose: 
+            print(d)
+        d = floyd_marshall(d)
         
         D = []
         Gi = [[] for _ in range(n)]
@@ -54,41 +56,22 @@ def generate_params(path: str):
     return n,m,p, d, D, Gi,temp 
 
 
+def floyd_marshall(distance_matrix):
+    # Get the number of vertices
+    n = distance_matrix.shape[0]
 
-
-def floyd_marshall_cost_matrix(d: np.array, verbose = False): 
-    """ 
-    Shortage of time called for quick generation of floyd_mashall_cost_matrix
+    # Iterate over all pairs of vertices
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                # Update the distance if going through vertex k is shorter
+                if distance_matrix[i, j] > distance_matrix[i, k] + distance_matrix[k, j]:
+                    distance_matrix[i, j] = distance_matrix[i, k] + distance_matrix[k, j]
     
-    """
-    
-    v = len(d)
+    return distance_matrix
 
-    # path reconstruction matrix
-    p = np.zeros(d.shape)
-    for i in range(0,v):
-        for j in range(0,v):
-            p[i,j] = i
-            if (i != j and d[i,j] == 0): 
-                p[i,j] = -30000 
-                d[i,j] = 30000 # set zeros to any large number which is bigger then the longest way
+n,m,p, d, D, Gi,temp  = generate_params("pmed2")
 
-    for k in range(0,v):
-        for i in range(0,v):
-            for j in range(0,v):
-                if d[i,j] > d[i,k] + d[k,j]:
-                    d[i,j] = d[i,k] + d[k,j]
-                    p[i,j] = p[k,j]
-                    
 
-    # show p matrix
-    if verbose: 
-        print(p[0])
-        
-    return d
-    
-
-n,m,p, d, D, Gi,temp  = generate_params("pmed1")
-#print(d[0])
 
 

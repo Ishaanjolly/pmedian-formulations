@@ -30,7 +30,6 @@ for i in range(n):
     for k in range(1,Gi[i]):
         obj += (D[i][k] - D[i][k-1]) * z[i][k-1]
 model.setObjective(obj, gp.GRB.MINIMIZE)
-model.write("abc.lp")
 # Add constraints
 
 # Locate P clusters

@@ -62,6 +62,7 @@ for i in range(n):
 
 non_repeated_list = set(facilites_with_custs)
 print(non_repeated_list)
+m.write("pmedian.lp")
 
 
 # y[6] = 1.0

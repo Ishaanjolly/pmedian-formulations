@@ -70,8 +70,4 @@ def floyd_marshall(distance_matrix):
     
     return distance_matrix
 
-n,m,p, d, D, Gi,temp  = generate_params("pmed2")
-
-
-
-
+# n,m,p, d, D, Gi,temp  = generate_params("pmed2")

@@ -9,12 +9,12 @@ import Parser
 
 n, m, p, d, D, Gi, temp = Parser.generate_params("pmed1")
 
-d_new = {}
-for i in range(n): 
-    d_new[i] = {}
-    for j in range(n): 
-        d_new[i][j] = d[i][j]
-print(d_new)
+# d_new = {}
+# for i in range(n): 
+#     d_new[i] = {}
+#     for j in range(n): 
+#         d_new[i][j] = d[i][j]
+# print(d_new)
 
 # create a new model
 m = gp.Model() # Model object 
@@ -29,7 +29,7 @@ for i in range(n):
 m.update()
 
 # define the objective function
-m.setObjective(gp.quicksum(d_new[i][j]*x[i][j] for i in range(n) for j in range(n)), sense=gp.GRB.MINIMIZE)
+m.setObjective(gp.quicksum(d[i][j]*x[i][j] for i in range(n) for j in range(n)), sense=gp.GRB.MINIMIZE)
 m.update()
 # define the constraints
 for i in range(n):
@@ -48,7 +48,9 @@ print(f'Objective value: {m.objVal}')
 
 for i in range(n): 
     if y[i].x > 0.5: 
-        print("y[{}] = {}".format(i, y[i].x))
+        #print("y[{}] = {}".format(i, y[i].x))
+        print(f"There is a facility at {i} that's open")
+        
 
 facilites_with_custs = []       
 for i in range(n): 
@@ -56,7 +58,7 @@ for i in range(n):
         if x[i][j].x > 0.5: 
             facilites_with_custs.append(j)
             print(f"customer {i} gets allocated to facility {j}")
-            print("x[{}{}] = {}".format(i,j, x[i][j].x))
+            #print("x[{}{}] = {}".format(i,j, x[i][j].x))
 
 non_repeated_list = set(facilites_with_custs)
 print(non_repeated_list)

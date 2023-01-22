@@ -15,8 +15,6 @@ def p_median_reformulation(n,m,p, d, D, Gi, temp):
 
     """
 
-    
-
     epsilon = 1e-6
 
     # Initialize model
@@ -58,13 +56,14 @@ def p_median_reformulation(n,m,p, d, D, Gi, temp):
     model.optimize()
     t1 = time.time()
     print(f"Time taken to execute the model: {t1-t0}") 
-    model.write("reformulation.lp")
     model.setParam('TimeLimit', 7200)
     model.setParam('Threads', 1)
     objective_val = model.objVal
     print("Optimal=", model.objVal)
     print("BBnodes=", model.getAttr(gp.GRB.Attr.NodeCount))
     print("Status=", model.getAttr(gp.GRB.Attr.Status))
+    iterations = model.IterCount
+    print("Number of iterations reached: ", iterations)
 
 
     for i in range(n):
@@ -73,7 +72,7 @@ def p_median_reformulation(n,m,p, d, D, Gi, temp):
             
     facility_with_customers = []
     for i in range(n): 
-        if y[i].x > 1e-6: 
+        if y[i].x > 0.5: 
             #print(f"Open facilities are {i} ")
             print("y[{}] = {}".format(i, y[i].x))
             facility_with_customers.append(i)
@@ -81,13 +80,11 @@ def p_median_reformulation(n,m,p, d, D, Gi, temp):
     non_repeated_list = set(facility_with_customers)
     print(non_repeated_list)
 
+    return  t1-t0,  objective_val, iterations, non_repeated_list
 
-      
-    
-    return  t1-t0,  objective_val, non_repeated_list
+# n, m, p, d, D, Gi, temp = Parser.generate_params("pmed39")
 
-# n, m, p, d, D, Gi, temp = Parser.generate_params("pmed2")
-# print(D)
+# {323, 777, 46, 593, 113, 86}
 # p_median_reformulation(n, m, p, d, D, Gi, temp)
 # {66, 98, 36, 5, 7, 40, 11, 44, 57, 94}
 

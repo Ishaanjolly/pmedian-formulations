@@ -53,9 +53,10 @@ def p_median(n, m, p, d, D, Gi, temp):
     #m.write("reformulation.lp")
     m.setParam('TimeLimit', 7200)
     m.setParam('Threads', 1)
+    iterations = m.IterCount
+    print("Number of iterations reached: ", iterations)
     objective_val = m.objVal 
-
-    print(f'Objective value: {m.objVal}')
+    print("Objective value: ",m.objVal )
 
     for i in range(n): 
         if y[i].x > 0.5: 
@@ -74,10 +75,11 @@ def p_median(n, m, p, d, D, Gi, temp):
     print(non_repeated_list)
     
     
-    return t1-t0, objective_val, non_repeated_list 
+    return t1-t0, objective_val, iterations,  non_repeated_list 
 
-n, m, p, d, D, Gi, temp = Parser.generate_params("pmed39")
+n, m, p, d, D, Gi, temp = Parser.generate_params("pmed3")
 p_median(n, m, p, d, D, Gi, temp)
+
 
 # {66, 98, 36, 5, 7, 40, 11, 44, 57, 94}
 # {66, 98, 36, 5, 7, 40, 11, 44, 57, 94}

@@ -47,7 +47,7 @@ def generate_params(path: str, verbose = False):
         for i in range(n):
             dist_temp = []
             temp = copy.copy(d[i])
-            #temp.sort()  # Sort the distances in ascending order.
+            #temp.sort()            # Sort the distances in ascending order.
             temp = list(set(temp))  # Eliminates repeated distances
             temp.sort()
             Gi[i] = len(temp)
@@ -70,4 +70,4 @@ def floyd_marshall(distance_matrix):
     
     return distance_matrix
 
-# n,m,p, d, D, Gi,temp  = generate_params("pmed2")
+# n,m,p, d, D, Gi,temp  = generate_params("pmed2") # Sanity check 

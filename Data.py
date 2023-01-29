@@ -1,6 +1,6 @@
 
 """ 
-To download the data from the OR-library. 
+To download the data from the OR-library. Please run this script in your command prompt.
 
 Courtesy: John Beasley
 

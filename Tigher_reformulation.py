@@ -7,7 +7,6 @@ import Parser
 import gurobipy as gp
 import time 
 
-# n,m,p, d, D, Gi, temp = Parser.generate_params("pmed1")
 
 def p_median_reformulation(n,m,p, d, D, Gi, temp): 
     """ 

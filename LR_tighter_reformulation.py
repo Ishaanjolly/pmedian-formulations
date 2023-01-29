@@ -118,12 +118,17 @@ def subgradient_optimization(Gi,n, p, d, D,max_iter = 1000, epsilon = 1e-6 ):
     alphah = 10
     th = 0 
     LB_ls = []
+    best_lb = float("-inf") 
     
     lambda_ik = {}
     for i in range(n):
         lambda_ik[i] = {}
         for k in range(1, Gi[i]):
             lambda_ik[i][k] = 0.01
+    
+    UB = p_median_reformulation(n,p, d, D, Gi) # Without Lagrangian - required only once
+    print("Upper bound: ", UB)
+    
     
     for h in range(max_iter): 
         #model.optimize()≈
@@ -133,9 +138,18 @@ def subgradient_optimization(Gi,n, p, d, D,max_iter = 1000, epsilon = 1e-6 ):
             LB = model.objVal
             print("Lower bound: ", LB)
             LB_ls.append(LB)
-        UB = p_median_reformulation(n,p, d, D, Gi) # Without Lagrangian 
-        print("Upper bound: ", UB)
-        
+            
+            # Controlling the ascent
+            if LB > best_lb:
+                best_lb = LB
+                consecutive_worse = 0
+                alphah *= 0.995  # update step size
+            else:
+                consecutive_worse += 1
+                if consecutive_worse >= 10:  # if the lower bound is worse for 10 consecutive iterations
+                    alphah *= 0.5  # halve the step size
+                    consecutive_worse = 0  # reset the number of consecutive worse lower bounds
+                    
         #Compute subgradient by accessing the variable values
         sh = {}
         for i in range(n):
@@ -150,23 +164,26 @@ def subgradient_optimization(Gi,n, p, d, D,max_iter = 1000, epsilon = 1e-6 ):
         for i in range(n):
             for k in range(1, Gi[i]):
                 lambda_ik[i][k] = max(0, lambda_ik[i][k] + th * sh[i][k])
-                
         
-        if UB - LB < 1e-6:  # Gap is minimal 
-            print("GAP",UB - LB)
-            break 
+        print("Optimality GAP: ", round(((UB - LB)/UB)*100,2), "%") 
+        print("Step size: ", round(th,2))    
             
-        else: 
-            alphah *= 0.995
-            
-    plt.plot(range(max_iter), LB_ls, color = 'm') 
-    plt.scatter(range(max_iter), LB_ls, color = 'm')
-            
+        if round(th,2) <= 0.00: 
+            break  
         
+    return LB_ls
+            
+
+
 def main(): 
     n, m, p, d, D, Gi, temp = Parser.generate_params("pmed1")
+    max_iter = 1000 
+    
     # Optimize model with subgradient optimization
-    subgradient_optimization(Gi,n, p, d, D,max_iter = 2000, epsilon = 1e-6)
+    LB_ls = subgradient_optimization(Gi,n, p, d, D,max_iter = max_iter, epsilon = 1e-6)
+    plt.plot(range(len(LB_ls)), LB_ls, color = 'm') 
+    plt.scatter(range(len(LB_ls)), LB_ls, color = 'm')
+    plt.show()
 
     
 main() 

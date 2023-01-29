@@ -36,7 +36,7 @@ def generate_params(path: str, verbose = False):
             d[i][i] = 0 # Diagonal should be 0  
             
     
-        d = np.delete(d,(0), axis =0) # Remove the first row 
+        d = np.delete(d,(0), axis =0)  # Remove the first row 
         d = np.delete(d,(0), axis = 1) # Remove the first column 
         if verbose: 
             print(d)

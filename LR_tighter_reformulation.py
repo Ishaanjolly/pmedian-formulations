@@ -131,7 +131,6 @@ def subgradient_optimization(Gi,n, p, d, D,max_iter = 1000, epsilon = 1e-6 ):
     
     
     for h in range(max_iter): 
-        #model.optimize()≈
         model, z, y= p_median_lagrangian(n,p, d, D, Gi, lambda_ik) # Lagrangian
         model.optimize()
         if model.status == gp.GRB.OPTIMAL:
@@ -168,25 +167,27 @@ def subgradient_optimization(Gi,n, p, d, D,max_iter = 1000, epsilon = 1e-6 ):
         print("Optimality GAP: ", round(((UB - LB)/UB)*100,2), "%") 
         print("Step size: ", round(th,2))    
             
-        if round(th,2) <= 0.00: 
+        if round(((UB-LB)/UB)*100,2) <= 1.5: 
             break  
         
     return LB_ls
             
 
 
-def main(): 
-    n, m, p, d, D, Gi, temp = Parser.generate_params("pmed1")
-    max_iter = 1000 
+# def main(): 
     
-    # Optimize model with subgradient optimization
-    LB_ls = subgradient_optimization(Gi,n, p, d, D,max_iter = max_iter, epsilon = 1e-6)
-    plt.plot(range(len(LB_ls)), LB_ls, color = 'm') 
-    plt.scatter(range(len(LB_ls)), LB_ls, color = 'm')
-    plt.show()
+#     n, m, p, d, D, Gi, temp = Parser.generate_params("pmed1")
+#     max_iter = 1000 
+    
+#     # Optimize model with subgradient optimization
+#     LB_ls = subgradient_optimization(Gi,n, p, d, D,max_iter = max_iter, epsilon = 1e-6)
+#     plt.plot(range(len(LB_ls)), LB_ls, color = 'm') 
+#     plt.scatter(range(len(LB_ls)), LB_ls, color = 'm')
+#     plt.show()
+#     plt.savefig("Image/LR.png")
 
     
-main() 
+# main() 
 
     
     

@@ -45,3 +45,17 @@ class ModeTests(unittest.TestCase):
                 self.assertEqual(cost(sites), optimum)
                 with self.assertRaises(ValueError):
                     model(*args, mode="unknown")
+
+    @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
+    def test_sparse_shells(self):
+        from strengthened import p_median_reformulation as sparse
+        from Reformulation_model import p_median_reformulation as cumulative
+
+        self.check_gap(cumulative, sparse)
+        for d in ([[0, 0], [0, 0]], [[0, 1, 1], [1, 0, 2], [1, 2, 0]]):
+            levels = [sorted(set(row)) for row in d]
+            for p in range(1, len(d) + 1):
+                args = len(d), 0, p, d, levels, list(map(len, levels)), levels[-1]
+                for mode in ("lp", "integer"):
+                    self.assertAlmostEqual(sparse(*args, mode=mode)[1],
+                                           cumulative(*args, mode=mode)[1])

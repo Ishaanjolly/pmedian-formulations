@@ -104,3 +104,15 @@ cuts to the continuous master, then uses lazy cuts at integer incumbents.
 It checks the final site count, recomputes the cost and verifies it against
 the published optimum. Timings include cut generation and both solve phases,
 so they are not directly comparable to the solver-only times in Experiment.py.
+
+## Sparse distance shells
+
+`strengthened.p_median_reformulation` has the same signature as the cumulative
+radius model. For each successive radius it requires the new deficit plus
+openings **at that exact distance** to cover the previous deficit (initially
+one). Adding these inequalities recovers the cumulative constraints. Conversely,
+for fixed openings the smallest deficits are the positive parts of one minus
+cumulative opening mass, which satisfy all shell inequalities. Thus this
+strengthens the extended constraints without improving the optimal LP bound.
+Each opening appears at most once per customer in these rows. The legacy
+`Tigher_reformulation` import now points to this implementation.

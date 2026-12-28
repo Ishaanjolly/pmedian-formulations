@@ -4,7 +4,7 @@ Choose **p** sites to minimize the total distance from every customer to
 their nearest open facility. Compare assignment variables with a model that
 charges for each distance threshold a customer must cross.
 
-[Quick start](#quick-start-with-highs) · [Worked example](docs/radius.html) · [Python example](examples/solve.py) · [Citation](CITATION.cff)
+[40-instance benchmark](benchmarks/README.md) · [Quick start](#quick-start-with-highs) · [Worked example](docs/radius.html) · [Python example](examples/solve.py) · [Citation](CITATION.cff)
 
 ## Explore the radius formulation
 

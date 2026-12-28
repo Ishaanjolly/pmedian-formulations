@@ -3,7 +3,7 @@ from unittest.mock import mock_open, patch
 
 import numpy as np
 
-from Parser import generate_params
+from Parser import floyd_marshall, generate_params
 
 
 class DistanceTests(unittest.TestCase):
@@ -21,3 +21,13 @@ class DistanceTests(unittest.TestCase):
     def test_last_duplicate_wins_in_both_directions(self):
         _, _, _, d, *_ = self.parse("2 2 1\n1 2 3\n2 1 7\n")
         np.testing.assert_array_equal(d, [[0, 7], [7, 0]])
+
+    def test_directed_paths_and_unreachable_vertices(self):
+        inf = np.inf
+        graph = np.array([[0, 2, inf, 9], [inf, 0, 1, inf],
+                          [inf, inf, 0, 3], [inf, inf, inf, 0]])
+        self.assertIs(floyd_marshall(graph), graph)
+        np.testing.assert_array_equal(graph, [
+            [0, 2, 3, 6], [inf, 0, 1, 4],
+            [inf, inf, 0, 3], [inf, inf, inf, 0],
+        ])

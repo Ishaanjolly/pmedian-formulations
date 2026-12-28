@@ -47,17 +47,9 @@ def generate_params(path: str, verbose = False):
 
 
 def floyd_marshall(distance_matrix):
-    # Get the number of vertices
-    n = distance_matrix.shape[0]
-
-    # Iterate over all pairs of vertices
-    for k in range(n):
-        for i in range(n):
-            for j in range(n):
-                # Update the distance if going through vertex k is shorter
-                if distance_matrix[i, j] > distance_matrix[i, k] + distance_matrix[k, j]:
-                    distance_matrix[i, j] = distance_matrix[i, k] + distance_matrix[k, j]
-    
+    """Compute all-pairs shortest paths in place using Floyd-Warshall."""
+    via = np.empty_like(distance_matrix)
+    for k in range(distance_matrix.shape[0]):
+        np.add(distance_matrix[:, k:k + 1], distance_matrix[k, :], out=via)
+        np.minimum(distance_matrix, via, out=distance_matrix)
     return distance_matrix
-
-# n,m,p, d, D, Gi,temp  = generate_params("pmed2") # Sanity check 

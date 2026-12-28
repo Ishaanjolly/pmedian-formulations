@@ -83,4 +83,7 @@ Reference costs assume the original bundled instances.
 Append `--output results/run1` to write `results/run1.csv` and
 `results/run1.json`. Both files are replaced after each completed comparison,
 including failed validation checks. Use a fresh prefix per run. A stopped run
-retains completed rows, but restarting does not resume it.
+retains completed rows, and adding `--resume` to the same command continues from
+the JSON snapshot. Keep the input files, solver version and code unchanged.
+The runner checks the solver name, instance order, mode and validation status,
+but cannot detect changes to your environment or data.

@@ -25,3 +25,17 @@ def export(rows, prefix):
                 tmp.unlink(missing_ok=True)
                 raise
         tmp.replace(path)
+
+
+def load_checkpoint(prefix, solver, requests):
+    """Continue only an ordered prefix of the requested comparisons."""
+    path = Path(str(prefix) + ".json")
+    rows = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(rows, list) or len(rows) > len(requests):
+        raise ValueError("Checkpoint does not match the requested run")
+    for row, (instance, mode) in zip(rows, requests):
+        if (row["Solver"], row["Instance"], row["Mode"]) != (solver, instance, mode):
+            raise ValueError("Use the original solver, instance order and mode when resuming")
+        if row["Check"] != "OK":
+            raise ValueError(f"Review failed validation for {instance} before resuming")
+    return rows

@@ -57,3 +57,19 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(json.loads(prefix.with_suffix(".json").read_text()), rows)
             with prefix.with_suffix(".csv").open() as stream:
                 self.assertEqual([r["Check"] for r in csv.DictReader(stream)], ["OK", "MISMATCH"])
+
+    def test_resume_requires_the_same_run(self):
+        import tempfile
+        from results import export, load_checkpoint
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / "run"
+            row = dict(self.row(42), Solver="highs")
+            requests = [("example", "lp"), ("example", "integer")]
+            export([row], prefix)
+            self.assertEqual(load_checkpoint(prefix, "highs", requests), [row])
+            for solver, sequence in [("gurobi", requests), ("highs", requests[::-1]), ("highs", [])]:
+                with self.assertRaises(ValueError):
+                    load_checkpoint(prefix, solver, sequence)
+            export([dict(row, Check="MISMATCH")], prefix)
+            with self.assertRaises(ValueError):
+                load_checkpoint(prefix, "highs", requests)

@@ -2,7 +2,7 @@
 
 import argparse
 from references import validate
-from results import export
+from results import export, load_checkpoint
 from pathlib import Path
 
 INSTANCES = tuple(f"pmed{i}" for i in range(1, 41))
@@ -49,7 +49,10 @@ def main():
     parser.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
     parser.add_argument("--no-plots", action="store_true")
     parser.add_argument("--output", type=Path, help="Prefix for CSV and JSON snapshots")
+    parser.add_argument("--resume", action="store_true", help="Continue a matching JSON snapshot")
     args = parser.parse_args()
+    if args.resume and not args.output:
+        parser.error("--resume needs --output")
     modes = ("lp", "integer") if args.mode == "both" else (args.mode,)
 
     from prettytable import PrettyTable
@@ -60,14 +63,20 @@ def main():
         from Base_P_median_model import p_median
         from Reformulation_model import p_median_reformulation
 
-    rows = []
-    for name in args.instances:
-        params = generate_params(name)
-        for mode in modes:
-            rows.append(compare(name, params, p_median, p_median_reformulation, mode))
-            rows[-1]["Solver"] = args.solver
-            if args.output:
-                export(rows, args.output)
+    requests = [(name, mode) for name in args.instances for mode in modes]
+    rows = load_checkpoint(args.output, args.solver, requests) if args.resume else []
+    previous = None
+    for name, mode in requests[len(rows):]:
+        print(f"[{len(rows)+1}/{len(requests)}] {name} {mode}", flush=True)
+        if name != previous:
+            params = generate_params(name)
+            previous = name
+        rows.append(compare(name, params, p_median, p_median_reformulation, mode))
+        rows[-1]["Solver"] = args.solver
+        if args.output:
+            export(rows, args.output)
+    if args.resume:
+        export(rows, args.output)  # Rebuild CSV if the two snapshots were interrupted.
     table = PrettyTable(list(rows[0]))
     for row in rows:
         table.add_row(list(row.values()))

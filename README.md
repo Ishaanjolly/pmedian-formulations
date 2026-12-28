@@ -87,3 +87,20 @@ retains completed rows, and adding `--resume` to the same command continues from
 the JSON snapshot. Keep the input files, solver version and code unchanged.
 The runner checks the solver name, instance order, mode and validation status,
 but cannot detect changes to your environment or data.
+
+## Multi-cut Benders decomposition
+
+With Gurobi installed, run the following from the repository root.
+
+```bash
+python benders.py --instances pmed1 pmed2 --output results/benders
+```
+
+Omit `--instances` to run all 40. The master has one opening variable per
+candidate and one service cost per customer. For any radius $r$, the service
+cost is at least $r-\sum_j\max(0,r-d_{ij})y_j$. The first radius containing
+one unit of opening mass maximizes this bound. The algorithm adds violated
+cuts to the continuous master, then uses lazy cuts at integer incumbents.
+It checks the final site count, recomputes the cost and verifies it against
+the published optimum. Timings include cut generation and both solve phases,
+so they are not directly comparable to the solver-only times in Experiment.py.

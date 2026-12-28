@@ -24,7 +24,7 @@ def compare(name, params, classical, radius, mode="lp"):
 def plot_matches(rows):
     import matplotlib.pyplot as plt
 
-    output = Path("Image") / rows[0]["Mode"]
+    output = Path("Image") / rows[0]["Solver"] / rows[0]["Mode"]
     output.mkdir(parents=True, exist_ok=True)
     for x, y, filename in [
         ("n", "Classical iterations", "n_iterations_count1.png"),
@@ -44,6 +44,7 @@ def plot_matches(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--solver", choices=("gurobi", "highs"), default="gurobi")
     parser.add_argument("--mode", choices=("lp", "integer", "both"), default="lp")
     parser.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
     parser.add_argument("--no-plots", action="store_true")
@@ -53,14 +54,18 @@ def main():
 
     from prettytable import PrettyTable
     from Parser import generate_params
-    from Base_P_median_model import p_median
-    from Reformulation_model import p_median_reformulation
+    if args.solver == "highs":
+        from highs_models import p_median, p_median_reformulation
+    else:
+        from Base_P_median_model import p_median
+        from Reformulation_model import p_median_reformulation
 
     rows = []
     for name in args.instances:
         params = generate_params(name)
         for mode in modes:
             rows.append(compare(name, params, p_median, p_median_reformulation, mode))
+            rows[-1]["Solver"] = args.solver
             if args.output:
                 export(rows, args.output)
     table = PrettyTable(list(rows[0]))

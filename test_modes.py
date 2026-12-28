@@ -1,12 +1,22 @@
 import unittest
 from itertools import combinations
 
-from Base_P_median_model import p_median
-from Reformulation_model import p_median_reformulation
+from importlib.util import find_spec
 
 
 class ModeTests(unittest.TestCase):
-    def test_fractional_gap(self):
+    @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
+    def test_gurobi(self):
+        from Base_P_median_model import p_median
+        from Reformulation_model import p_median_reformulation
+        self.check_gap(p_median, p_median_reformulation)
+
+    @unittest.skipUnless(find_spec("highspy"), "HiGHS is optional")
+    def test_highs(self):
+        from highs_models import p_median, p_median_reformulation
+        self.check_gap(p_median, p_median_reformulation)
+
+    def check_gap(self, p_median, p_median_reformulation):
         # Two four-cycles. Three fractional openings can cover every node
         # within distance one, while three whole openings cannot.
         def distance(i, j):

@@ -21,23 +21,13 @@ def generate_params(path: str, verbose = False):
         print(f"The value of n: {n}") # Size of problem, number of customers 
         print(f"The value of p: {p}") # Facilities to locate value using value in the file 
         
-        x = [int(read_lines[i].split()[0]) for i in range(1, m)]
-        y = [int(read_lines[i].split()[1]) for i in range(1, m)]
-        line = [int(read_lines[i].split()[2]) for i in range(1, m)]
-        
-        d = np.array([[np.inf] * (n+1) for _ in range(n+1)])
-        
-        #print(d.shape)
-        for i, j, k in zip(x,y,line):
-            #if (i ==1, j ==29, k ==6): 
-            
-            d[i][j] = k # Lower triangular 
-            d[j][i] = k # Upper triangular 
-            d[i][i] = 0 # Diagonal should be 0  
-            
-    
-        d = np.delete(d,(0), axis =0)  # Remove the first row 
-        d = np.delete(d,(0), axis = 1) # Remove the first column 
+        d = np.full((n, n), np.inf)
+        np.fill_diagonal(d, 0)
+        for edge in range(1, m + 1):
+            i, j, weight = map(int, read_lines[edge].split())
+            # OR-Library numbers vertices from one. Later duplicate edges overwrite earlier ones.
+            d[i - 1, j - 1] = d[j - 1, i - 1] = weight
+
         if verbose: 
             print(d)
         d = floyd_marshall(d)

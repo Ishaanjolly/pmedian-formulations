@@ -20,6 +20,7 @@ class BenchmarkTests(unittest.TestCase):
             "Classical objective": 42, "Radius objective": 42,
             "Classical iterations": 17, "Radius iterations": 23,
             "Classical seconds": 0.1, "Radius seconds": 0.2, "Check": "OK",
+            "Known optimum": None, "LP gap %": None,
         })
 
     def test_mismatch_survives_display_rounding(self):
@@ -27,3 +28,18 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(row["Check"], "MISMATCH")
         self.assertEqual(row["Radius objective"], 42.001)
         self.assertEqual(self.row(42.0000001)["Check"], "OK")
+
+    def test_reference_checks(self):
+        from references import OPTIMA
+        self.assertEqual(set(OPTIMA), set(INSTANCES))
+
+        def run(value, mode="lp", sites=None):
+            def solver(*args, mode):
+                return 0, value, 0, sites
+            return compare("pmed1", (2, 1, 1, [[0, 5819], [5819, 0]]), solver, solver, mode)
+
+        self.assertAlmostEqual(run(5819 * 0.9)["LP gap %"], 10)
+        self.assertEqual(run(5820)["Check"], "invalid LP bound")
+        self.assertEqual(run(5819, "integer", {0})["Check"], "OK")
+        self.assertIn("invalid sites", run(5819, "integer", {2})["Check"])
+        self.assertIn("wrong integer cost", run(5818, "integer", {1})["Check"])

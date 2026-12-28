@@ -27,3 +27,11 @@ weights instead of a thresholded set. Integer mode returns a set of open site
 indices. Site indices start at zero.
 
 Run the tests with `python -m unittest discover`. The mode test uses Gurobi.
+
+## Checking results
+
+Each integer solve must match the [OR-Library optimum](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/files/pmedopt.txt)
+and the cost recomputed from exactly p open sites. For LP rows the reported
+gap is 100 × (known optimum − LP bound) / known optimum. The check verifies
+agreement and a valid bound, not an independent proof of the LP optimum.
+Reference costs assume the original bundled instances.

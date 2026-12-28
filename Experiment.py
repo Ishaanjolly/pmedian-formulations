@@ -1,22 +1,23 @@
 """Compare the classical and radius models on the bundled p-median instances."""
 
 import argparse
-from math import isclose
+from references import validate
 from pathlib import Path
 
 INSTANCES = tuple(f"pmed{i}" for i in range(1, 41))
 
 
 def compare(name, params, classical, radius, mode="lp"):
-    t1, obj1, it1, _ = classical(*params, mode=mode)
-    t2, obj2, it2, _ = radius(*params, mode=mode)
-    return {
+    t1, obj1, it1, sites1 = classical(*params, mode=mode)
+    t2, obj2, it2, sites2 = radius(*params, mode=mode)
+    row = {
         "Instance": name, "Mode": mode, "n": params[0], "p": params[2],
         "Classical objective": obj1, "Radius objective": obj2,
         "Classical iterations": it1, "Radius iterations": it2,
         "Classical seconds": t1, "Radius seconds": t2,
-        "Check": "OK" if isclose(obj1, obj2, rel_tol=1e-9, abs_tol=1e-6) else "MISMATCH",
     }
+    validate(row, params, (sites1, sites2))
+    return row
 
 
 def plot_matches(rows):
@@ -69,7 +70,7 @@ def main():
             if subset:
                 plot_matches(subset)
     if len(matches) != len(rows):
-        raise SystemExit(f"{len(rows) - len(matches)} objective mismatches excluded from plots")
+        raise SystemExit(f"{len(rows) - len(matches)} failed validation checks")
 
 
 if __name__ == "__main__":

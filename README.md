@@ -4,6 +4,8 @@ Choose **p** sites to minimize the total distance from every customer to
 their nearest open facility. Compare assignment variables with a model that
 charges for each distance threshold a customer must cross.
 
+[Quick start](#quick-start-with-highs) · [Worked example](docs/radius.html) · [Python example](examples/solve.py) · [Citation](CITATION.cff)
+
 ## Explore the radius formulation
 
 Open
@@ -33,8 +35,8 @@ Run from the repository root in a fresh Python 3.11 environment.
 HiGHS is open source and requires no license key.
 
 ```bash
-python -m pip install -r requirements.txt
-python Experiment.py --solver highs --instances pmed2 --mode both --no-plots --output results/example
+python -m pip install -e .
+pmedian-benchmark --solver highs --instances pmed2 --mode both --no-plots --output results/example
 ```
 
 For pmed2, expect an LP bound of **4088.5**, an integer optimum of **4093**
@@ -116,3 +118,22 @@ cumulative opening mass, which satisfy all shell inequalities. Thus this
 strengthens the extended constraints without improving the optimal LP bound.
 Each opening appears at most once per customer in these rows. The legacy
 `Tigher_reformulation` import now points to this implementation.
+
+## Repository layout
+
+The installable package lives in [src/pmedian](src/pmedian). The original
+root modules forward earlier imports and script commands to this package.
+
+| Directory | Contents |
+| --- | --- |
+| [formulations](src/pmedian/formulations) | Classical, radius and sparse shell Gurobi models |
+| [algorithms](src/pmedian/algorithms) | Benders and the original experimental Lagrangian code |
+| [solvers](src/pmedian/solvers) | HiGHS models and Gurobi solve settings |
+| [datasets](src/pmedian/datasets) | OR-Library graph loading and shortest paths |
+| [visualization](src/pmedian/visualization) | Benchmark plots |
+| [analysis](src/pmedian/analysis) | Benchmark CLI, reference checks and exports |
+| [tests](tests) | Run `python -m unittest discover` after installation |
+
+The software is MIT licensed. The bundled benchmark files come from
+[J. E. Beasley's OR-Library](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html).
+Install optional dependencies with `python -m pip install -e '.[gurobi,ml,notebooks]'`.

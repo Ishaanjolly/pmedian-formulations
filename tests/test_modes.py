@@ -7,13 +7,13 @@ from importlib.util import find_spec
 class ModeTests(unittest.TestCase):
     @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
     def test_gurobi(self):
-        from Base_P_median_model import p_median
-        from Reformulation_model import p_median_reformulation
+        from pmedian.formulations.classical import p_median
+        from pmedian.formulations.radius import p_median_reformulation
         self.check_gap(p_median, p_median_reformulation)
 
     @unittest.skipUnless(find_spec("highspy"), "HiGHS is optional")
     def test_highs(self):
-        from highs_models import p_median, p_median_reformulation
+        from pmedian.solvers.highs import p_median, p_median_reformulation
         self.check_gap(p_median, p_median_reformulation)
 
     def check_gap(self, p_median, p_median_reformulation):
@@ -48,8 +48,8 @@ class ModeTests(unittest.TestCase):
 
     @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
     def test_sparse_shells(self):
-        from strengthened import p_median_reformulation as sparse
-        from Reformulation_model import p_median_reformulation as cumulative
+        from pmedian.formulations.strengthened import p_median_reformulation as sparse
+        from pmedian.formulations.radius import p_median_reformulation as cumulative
 
         self.check_gap(cumulative, sparse)
         for d in ([[0, 0], [0, 0]], [[0, 1, 1], [1, 0, 2], [1, 2, 0]]):

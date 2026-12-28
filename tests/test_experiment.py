@@ -1,12 +1,12 @@
 import unittest
 from pathlib import Path
 
-from Experiment import INSTANCES, compare
+from pmedian.analysis.benchmark import INSTANCES, compare
 
 
 class BenchmarkTests(unittest.TestCase):
     def test_all_bundled_instances_once(self):
-        data = Path(__file__).parent / "Data"
+        data = Path(__file__).parents[1] / "Data"
         self.assertCountEqual(INSTANCES, [p.stem for p in data.glob("pmed*.txt")])
         self.assertIn("pmed40", INSTANCES)
 
@@ -30,7 +30,7 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(self.row(42.0000001)["Check"], "OK")
 
     def test_reference_checks(self):
-        from references import OPTIMA
+        from pmedian.analysis.references import OPTIMA
         self.assertEqual(set(OPTIMA), set(INSTANCES))
 
         def run(value, mode="lp", sites=None):
@@ -48,7 +48,7 @@ class BenchmarkTests(unittest.TestCase):
         import csv
         import json
         import tempfile
-        from results import export
+        from pmedian.analysis.results import export
         with tempfile.TemporaryDirectory() as directory:
             prefix = Path(directory) / "nested" / "run"
             rows = [self.row(42), self.row(43)]
@@ -60,7 +60,7 @@ class BenchmarkTests(unittest.TestCase):
 
     def test_resume_requires_the_same_run(self):
         import tempfile
-        from results import export, load_checkpoint
+        from pmedian.analysis.results import export, load_checkpoint
         with tempfile.TemporaryDirectory() as directory:
             prefix = Path(directory) / "run"
             row = dict(self.row(42), Solver="highs")

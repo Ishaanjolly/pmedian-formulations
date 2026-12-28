@@ -4,3 +4,12 @@ __pycache__
 Image
 .png
 Zebra 
+
+.venv/
+dist/
+build/
+*.egg-info/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+results/

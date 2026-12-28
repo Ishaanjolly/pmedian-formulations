@@ -8,7 +8,7 @@ import numpy as np
 @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
 class BendersTests(unittest.TestCase):
     def test_distinct_and_tied_radii(self):
-        from benders import benders
+        from pmedian.algorithms.benders import benders
         rng = np.random.default_rng(17)
         for d in [rng.integers(0, 10, (9, 6)), np.ones((5, 6)), np.zeros((4, 6))]:
             for p in [1, 2, 6]:
@@ -18,7 +18,7 @@ class BendersTests(unittest.TestCase):
                 self.assertLessEqual(result["lp_bound"], best + 1e-6)
 
     def test_integrality_gap(self):
-        from benders import benders
+        from pmedian.algorithms.benders import benders
         i, j = np.indices((8, 8))
         d = np.where(i//4 == j//4, np.minimum(abs(i-j), 4-abs(i-j)), 5)
         self.assertAlmostEqual(benders(d, 3, mode="lp")["objective"], 5)

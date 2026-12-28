@@ -3,7 +3,7 @@ from unittest.mock import mock_open, patch
 
 import numpy as np
 
-from Parser import floyd_marshall, generate_params
+from pmedian.datasets.orlib import floyd_marshall, generate_params
 
 
 class DistanceTests(unittest.TestCase):

@@ -7,7 +7,8 @@
 ######################################################################################################
 
 import Parser 
-from LR_tighter_reformulation import * 
+from LR_tighter_reformulation import subgradient_optimization
+import matplotlib.pyplot as plt
 
 
 data  =  [f"pmed{i}" for i in range(1,41)] # All data instances 

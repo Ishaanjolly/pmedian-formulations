@@ -1,16 +1,17 @@
 """Compare the classical and radius models on the bundled p-median instances."""
 
+import argparse
 from math import isclose
 from pathlib import Path
 
 INSTANCES = tuple(f"pmed{i}" for i in range(1, 41))
 
 
-def compare(name, params, classical, radius):
-    t1, obj1, it1, _ = classical(*params)
-    t2, obj2, it2, _ = radius(*params)
+def compare(name, params, classical, radius, mode="lp"):
+    t1, obj1, it1, _ = classical(*params, mode=mode)
+    t2, obj2, it2, _ = radius(*params, mode=mode)
     return {
-        "Instance": name, "n": params[0], "p": params[2],
+        "Instance": name, "Mode": mode, "n": params[0], "p": params[2],
         "Classical objective": obj1, "Radius objective": obj2,
         "Classical iterations": it1, "Radius iterations": it2,
         "Classical seconds": t1, "Radius seconds": t2,
@@ -21,8 +22,8 @@ def compare(name, params, classical, radius):
 def plot_matches(rows):
     import matplotlib.pyplot as plt
 
-    output = Path("Image")
-    output.mkdir(exist_ok=True)
+    output = Path("Image") / rows[0]["Mode"]
+    output.mkdir(parents=True, exist_ok=True)
     for x, y, filename in [
         ("n", "Classical iterations", "n_iterations_count1.png"),
         ("n", "Radius iterations", "n_iterations_count2.png"),
@@ -40,20 +41,33 @@ def plot_matches(rows):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mode", choices=("lp", "integer", "both"), default="lp")
+    parser.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
+    parser.add_argument("--no-plots", action="store_true")
+    args = parser.parse_args()
+    modes = ("lp", "integer") if args.mode == "both" else (args.mode,)
+
     from prettytable import PrettyTable
     from Parser import generate_params
     from Base_P_median_model import p_median
     from Reformulation_model import p_median_reformulation
 
-    rows = [compare(name, generate_params(name), p_median, p_median_reformulation)
-            for name in INSTANCES]
+    rows = []
+    for name in args.instances:
+        params = generate_params(name)
+        for mode in modes:
+            rows.append(compare(name, params, p_median, p_median_reformulation, mode))
     table = PrettyTable(list(rows[0]))
     for row in rows:
         table.add_row(list(row.values()))
     print(table)
     matches = [row for row in rows if row["Check"] == "OK"]
-    if matches:
-        plot_matches(matches)
+    if not args.no_plots:
+        for mode in modes:
+            subset = [row for row in matches if row["Mode"] == mode]
+            if subset:
+                plot_matches(subset)
     if len(matches) != len(rows):
         raise SystemExit(f"{len(rows) - len(matches)} objective mismatches excluded from plots")
 

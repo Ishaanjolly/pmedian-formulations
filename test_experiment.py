@@ -11,12 +11,12 @@ class BenchmarkTests(unittest.TestCase):
         self.assertIn("pmed40", INSTANCES)
 
     def row(self, objective):
-        return compare("example", (100, 200, 5), lambda *args: (0.1, 42, 17, set()),
-                       lambda *args: (0.2, objective, 23, set()))
+        return compare("example", (100, 200, 5), lambda *args, mode: (0.1, 42, 17, set()),
+                       lambda *args, mode: (0.2, objective, 23, set()))
 
     def test_columns(self):
         self.assertEqual(self.row(42), {
-            "Instance": "example", "n": 100, "p": 5,
+            "Instance": "example", "Mode": "lp", "n": 100, "p": 5,
             "Classical objective": 42, "Radius objective": 42,
             "Classical iterations": 17, "Radius iterations": 23,
             "Classical seconds": 0.1, "Radius seconds": 0.2, "Check": "OK",

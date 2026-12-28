@@ -1,0 +1,25 @@
+name: Package and solver checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  highs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install built package with open-source dependencies
+        run: python -m pip install '.[ml]'
+      - name: Run tests and audit all published site sets
+        run: |
+          python -m unittest discover -v
+          python benchmarks/audit.py
+      - name: Verify bundled graph data outside checkout
+        working-directory: ${{ runner.temp }}
+        run: pmedian-benchmark --solver highs --mode both --instances pmed1 --no-plots

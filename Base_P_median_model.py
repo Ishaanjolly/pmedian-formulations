@@ -77,8 +77,8 @@ def p_median(n, m, p, d, D, Gi, temp):
     
     return t1-t0, objective_val, iterations,  non_repeated_list 
 
-n, m, p, d, D, Gi, temp = Parser.generate_params("pmed3")
-p_median(n, m, p, d, D, Gi, temp)
+if __name__ == "__main__":
+    p_median(*Parser.generate_params("pmed3"))
 
 
 # {66, 98, 36, 5, 7, 40, 11, 44, 57, 94}

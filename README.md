@@ -4,6 +4,29 @@ Choose **p** sites to minimize the total distance from every customer to
 their nearest open facility. Compare assignment variables with a model that
 charges for each distance threshold a customer must cross.
 
+## Explore the radius formulation
+
+Open
+[`docs/radius.html`](docs/radius.html) locally in a browser. It works offline.
+Change the facility budget and inspect any of the eight customers.
+
+With two sites open, one optimum places facilities at D and F for a total
+distance of 21. Customer A is 3 units from D. Its distinct distances start
+at 0 and 3. At radius 0 no site is open, so A pays the first increment of
+3. At radius 3 the facility at D is reachable, so every later increment
+contributes zero.
+
+For customer $i$, sort its distinct distances as $0=D_{i0}<\cdots<D_{iK_i}$.
+For each $k<K_i$, let $z_{ik}$ cover any shortfall in nearby open sites.
+
+$$
+z_{ik} + \sum_{j:d_{ij}\le D_{ik}} y_j \ge 1, \qquad z_{ik} \ge 0.
+$$
+
+The radius objective sums $(D_{i,k+1}-D_{ik})z_{ik}$ over customers and
+thresholds. With binary openings, the paid increments add up to the
+nearest open distance. Fractional openings can pay part of an increment.
+
 ## Quick start with HiGHS
 
 Run from the repository root in a fresh Python 3.11 environment.

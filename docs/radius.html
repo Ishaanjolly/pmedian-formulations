@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inside the radius formulation · P-median</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f5ef;color:#152f31;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:1200px}
+h1{font:normal clamp(32px,5vw,56px)/1.1 Georgia;margin:.3em 0}small{font:bold 12px monospace;letter-spacing:2px;color:#12675e}
+main{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin:24px 0}
+section{background:white;padding:22px;border:1px solid #d4ddd8;border-radius:14px;min-width:0}
+svg{display:block;width:100%;background:#102e33;border-radius:10px;margin:16px 0}
+label{display:inline-block;margin-right:16px}select,input{accent-color:#087267;font:inherit;vertical-align:middle}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+td,th{padding:7px;border-bottom:1px solid #dde4de}td:first-child,th:first-child{text-align:left}
+.active{background:#d8f5ec}strong{color:#09665d}h2{margin:6px 0;font-size:22px}
+@media(max-width:780px){main{grid-template-columns:1fr}section{padding:14px}}
+</style>
+<small>P-MEDIAN &nbsp; / &nbsp; INTERACTIVE EXAMPLE</small>
+<h1>How far to the first open site?</h1>
+<p>Choose how many sites to open. Inspect a customer to see which distance increments contribute to the cost.</p>
+<main>
+<section>
+<label>Open sites <b id="count"></b> <input id="budget" type="range" min="1" max="8" value="2"></label>
+<label>Customer <select id="customer"></select></label>
+<svg viewBox="0 0 520 390" id="map" role="img" aria-label="Eight sites and their nearest open facilities"></svg>
+<div>◆ Open site &nbsp; · &nbsp; ○ Customer &nbsp; · &nbsp; <strong>Dashed line</strong> to nearest site</div>
+<p id="total" aria-live="polite"></p>
+</section>
+<section>
+<small>RADIUS VARIABLES</small>
+<h2 id="heading"></h2>
+<p>At radius r, z equals 1 if no open site is within r. Pay the next increment only while z is 1.</p>
+<table><thead><tr><th>Radius r</th><th>Next step</th><th>z</th><th>Cost</th></tr></thead><tbody id="steps"></tbody></table>
+<p id="result" aria-live="polite"></p>
+</section>
+</main>
+<p>Each point is both a customer and a possible facility. The demo checks every set of p sites using Manhattan distance, so equal-distance contours are diamonds. It shows one optimal set when several tie. The full benchmark uses shortest paths on graphs.</p>
+<script>
+const points=[[1,1],[4,1],[8,1],[2,3],[5,3],[8,4],[1,6],[6,6]];
+const el=id=>document.getElementById(id);
+const ids=points.map((_,i)=>i), nameOf=i=>'ABCDEFGH'[i];
+const d=points.map(([x,y])=>points.map(([u,v])=>Math.abs(x-u)+Math.abs(y-v)));
+const pos=i=>[35+50*points[i][0],20+50*points[i][1]];
+function best(p){
+  let cost=Infinity,sites;
+  for(let mask=1;mask<256;mask++){
+    const s=ids.filter(i=>mask&(1<<i));
+    if(s.length!==p)continue;
+    const c=d.reduce((a,row)=>a+Math.min(...s.map(j=>row[j])),0);
+    if(c<cost){cost=c;sites=s}
+  }
+  return {sites,cost};
+}
+function draw(){
+  const p=Number(el('budget').value), i=Number(el('customer').value);
+  const {sites,cost}=best(p);
+  const near=ids.map(k=>sites.reduce((a,b)=>d[k][a]<=d[k][b]?a:b));
+  const dist=d[i][near[i]], [x,y]=pos(i);
+  const levels=[...new Set(d[i])].sort((a,b)=>a-b);
+  let svg='',rows='',sum=0;
+  levels.forEach((r,k)=>{
+    const size=50*r;
+    if(r>0 && r<=dist)svg+='<path d="M'+x+' '+(y-size)+'l'+size+' '+size+' -'+size+' '+size+' -'+size+' -'+size+'Z" fill="#5eeac1" fill-opacity=".07" stroke="#63dfc1"/>';
+    if(k===levels.length-1)return;
+    const delta=levels[k+1]-r,z=Number(r<dist);
+    sum+=z*delta;
+    rows+='<tr class="'+(z?'active':'')+'"><td>'+r+'</td><td>'+delta+'</td><td>'+z+'</td><td>'+z*delta+'</td></tr>';
+  });
+  for(const k of ids){
+    const [a,b]=pos(k),[u,v]=pos(near[k]);
+    svg+='<path d="M'+a+' '+b+'H'+u+'V'+v+'" stroke="'+(k===i?'#fff':'#87aaa7')+'" stroke-width="2" stroke-dasharray="5 5" fill="none"/>';
+  }
+  for(const k of ids){
+    const [a,b]=pos(k);
+    svg+='<g transform="translate('+a+' '+b+')">';
+    if(k===i)svg+='<circle r="26" stroke="#66eed0" stroke-width="3" fill="none"/>';
+    svg+=sites.includes(k)?'<path d="M0 -21L21 0 0 21 -21 0Z" fill="#ffd280"/>':'<circle r="15" fill="white"/>';
+    svg+='<text text-anchor="middle" y="5" font-weight="bold" fill="#102e33">'+nameOf(k)+'</text></g>';
+  }
+  el('count').textContent=p;
+  el('map').innerHTML=svg;
+  el('steps').innerHTML=rows;
+  el('heading').textContent=nameOf(i)+' → '+nameOf(near[i])+' · '+dist+' units';
+  el('result').textContent='Sum of increments = '+sum+' · Nearest distance = '+dist;
+  el('total').textContent='Open sites '+sites.map(nameOf).join(', ')+' · Total distance '+cost;
+  return {sum,dist,cost,sites};
+}
+el('customer').innerHTML=ids.map(i=>'<option value="'+i+'">'+nameOf(i)+'</option>').join('');
+el('customer').value='0';
+el('budget').oninput=el('customer').onchange=draw;
+draw();
+</script>
+</html>

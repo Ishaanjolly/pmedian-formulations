@@ -35,3 +35,10 @@ and the cost recomputed from exactly p open sites. For LP rows the reported
 gap is 100 × (known optimum − LP bound) / known optimum. The check verifies
 agreement and a valid bound, not an independent proof of the LP optimum.
 Reference costs assume the original bundled instances.
+
+## Saving a run
+
+Append `--output results/run1` to write `results/run1.csv` and
+`results/run1.json`. Both files are replaced after each completed comparison,
+including failed validation checks. Use a fresh prefix per run. A stopped run
+retains completed rows, but restarting does not resume it.

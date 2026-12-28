@@ -43,3 +43,17 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(run(5819, "integer", {0})["Check"], "OK")
         self.assertIn("invalid sites", run(5819, "integer", {2})["Check"])
         self.assertIn("wrong integer cost", run(5818, "integer", {1})["Check"])
+
+    def test_export_replaces_snapshot(self):
+        import csv
+        import json
+        import tempfile
+        from results import export
+        with tempfile.TemporaryDirectory() as directory:
+            prefix = Path(directory) / "nested" / "run"
+            rows = [self.row(42), self.row(43)]
+            export(rows[:1], prefix)
+            export(rows, prefix)
+            self.assertEqual(json.loads(prefix.with_suffix(".json").read_text()), rows)
+            with prefix.with_suffix(".csv").open() as stream:
+                self.assertEqual([r["Check"] for r in csv.DictReader(stream)], ["OK", "MISMATCH"])

@@ -2,6 +2,7 @@
 
 import argparse
 from references import validate
+from results import export
 from pathlib import Path
 
 INSTANCES = tuple(f"pmed{i}" for i in range(1, 41))
@@ -46,6 +47,7 @@ def main():
     parser.add_argument("--mode", choices=("lp", "integer", "both"), default="lp")
     parser.add_argument("--instances", nargs="+", choices=INSTANCES, default=INSTANCES)
     parser.add_argument("--no-plots", action="store_true")
+    parser.add_argument("--output", type=Path, help="Prefix for CSV and JSON snapshots")
     args = parser.parse_args()
     modes = ("lp", "integer") if args.mode == "both" else (args.mode,)
 
@@ -59,6 +61,8 @@ def main():
         params = generate_params(name)
         for mode in modes:
             rows.append(compare(name, params, p_median, p_median_reformulation, mode))
+            if args.output:
+                export(rows, args.output)
     table = PrettyTable(list(rows[0]))
     for row in rows:
         table.add_row(list(row.values()))

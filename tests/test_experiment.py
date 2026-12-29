@@ -6,7 +6,7 @@ from pmedian.analysis.benchmark import INSTANCES, compare
 
 class BenchmarkTests(unittest.TestCase):
     def test_all_bundled_instances_once(self):
-        data = Path(__file__).parents[1] / "Data"
+        data = Path(__file__).parents[1] / "src" / "pmedian" / "datasets" / "data"
         self.assertCountEqual(INSTANCES, [p.stem for p in data.glob("pmed*.txt")])
         self.assertIn("pmed40", INSTANCES)
 

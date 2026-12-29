@@ -28,5 +28,4 @@ Repository = "https://github.com/Ishaanjolly/P-median-with-radius-reformulation"
 packages = ["src/pmedian"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"Data" = "pmedian/datasets/data"
 "docs/radius.html" = "pmedian/visualization/radius.html"

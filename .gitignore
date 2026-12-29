@@ -1,15 +1,24 @@
-.lp
-.vscode 
-__pycache__
-Image
-.png
-Zebra 
-
+# Python and packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
 .venv/
 dist/
 build/
-*.egg-info/
-*.pyc
+.pytest_cache/
+.ruff_cache/
 .ipynb_checkpoints/
+
+# Local tooling
 .DS_Store
-results/
+.vscode/
+.idea/
+
+# Generated runs and solver artifacts
+/Image/
+/results/
+/Zebra/
+*.lp
+*.mps
+*.sol
+*.log

@@ -28,9 +28,9 @@ The default solver remains Gurobi for existing scripts. Install gurobipy
 separately and configure a license suitable for the instance size.
 
 ```bash
-pmedian-benchmark --instances pmed1 --mode both --no-plots
-pmedian-benchmark --mode lp
-pmedian-benchmark --mode integer
+uv run --locked --extra gurobi pmedian-benchmark --instances pmed1 --mode both --no-plots
+uv run --locked --extra gurobi pmedian-benchmark --mode lp
+uv run --locked --extra gurobi pmedian-benchmark --mode integer
 ```
 
 The default is `lp` on all 40 instances. LP allows fractional facility openings
@@ -49,7 +49,7 @@ opening decisions. **API change:** LP now returns a dictionary of all opening
 weights instead of a thresholded set. Integer mode returns a set of open site
 indices. Site indices start at zero.
 
-Run the tests with `python -m unittest discover`. Mode tests run for each installed solver.
+Run the tests with `uv run --locked pytest`. Mode tests run for each installed solver.
 
 ## Checking results
 
@@ -74,7 +74,7 @@ but cannot detect changes to your environment or data.
 With Gurobi installed, run the following from the repository root.
 
 ```bash
-pmedian-benders --instances pmed1 pmed2 --output results/benders
+uv run --locked --extra gurobi pmedian-benders --instances pmed1 pmed2 --output results/benders
 ```
 
 Omit `--instances` to run all 40. The master has one opening variable per

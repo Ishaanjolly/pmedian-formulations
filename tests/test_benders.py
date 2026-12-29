@@ -1,12 +1,12 @@
-import unittest
+import pytest
 from importlib.util import find_spec
 from itertools import combinations
 
 import numpy as np
 
 
-@unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
-class BendersTests(unittest.TestCase):
+@pytest.mark.skipif(not find_spec("gurobipy"), reason="Gurobi is optional")
+class TestBenders:
     def test_distinct_and_tied_radii(self):
         from pmedian.algorithms.benders import benders
         rng = np.random.default_rng(17)
@@ -14,14 +14,14 @@ class BendersTests(unittest.TestCase):
             for p in [1, 2, 6]:
                 best = min(d[:, s].min(axis=1).sum() for s in combinations(range(6), p))
                 result = benders(d, p)
-                self.assertAlmostEqual(best, result["objective"])
-                self.assertLessEqual(result["lp_bound"], best + 1e-6)
+                assert best == pytest.approx(result["objective"], abs=1e-7)
+                assert result["lp_bound"] <= best + 1e-6
 
     def test_integrality_gap(self):
         from pmedian.algorithms.benders import benders
         i, j = np.indices((8, 8))
         d = np.where(i//4 == j//4, np.minimum(abs(i-j), 4-abs(i-j)), 5)
-        self.assertAlmostEqual(benders(d, 3, mode="lp")["objective"], 5)
+        assert benders(d, 3, mode="lp")["objective"] == pytest.approx(5, abs=1e-7)
         result = benders(d, 3)
-        self.assertAlmostEqual(result["lp_bound"], 5)
-        self.assertAlmostEqual(result["objective"], 6)
+        assert result["lp_bound"] == pytest.approx(5, abs=1e-7)
+        assert result["objective"] == pytest.approx(6, abs=1e-7)

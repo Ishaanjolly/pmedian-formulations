@@ -1,4 +1,3 @@
-import unittest
 from unittest.mock import mock_open, patch
 
 import numpy as np
@@ -6,7 +5,7 @@ import numpy as np
 from pmedian.datasets.orlib import floyd_marshall, generate_params
 
 
-class DistanceTests(unittest.TestCase):
+class TestDistance:
     def parse(self, graph):
         with patch("builtins.open", mock_open(read_data=graph)):
             return generate_params("example")
@@ -15,8 +14,8 @@ class DistanceTests(unittest.TestCase):
         graph = "3 3 1\n1 2 2\n1 3 9\n2 3 3\n"
         _, _, _, d, levels, counts, _ = self.parse(graph)
         np.testing.assert_array_equal(d, [[0, 2, 5], [2, 0, 3], [5, 3, 0]])
-        self.assertEqual(levels[2], [0, 3, 5])
-        self.assertEqual(counts, [3, 3, 3])
+        assert levels[2] == [0, 3, 5]
+        assert counts == [3, 3, 3]
 
     def test_last_duplicate_wins_in_both_directions(self):
         _, _, _, d, *_ = self.parse("2 2 1\n1 2 3\n2 1 7\n")
@@ -26,7 +25,7 @@ class DistanceTests(unittest.TestCase):
         inf = np.inf
         graph = np.array([[0, 2, inf, 9], [inf, 0, 1, inf],
                           [inf, inf, 0, 3], [inf, inf, inf, 0]])
-        self.assertIs(floyd_marshall(graph), graph)
+        assert floyd_marshall(graph) is graph
         np.testing.assert_array_equal(graph, [
             [0, 2, 3, 6], [inf, 0, 1, 4],
             [inf, inf, 0, 3], [inf, inf, inf, 0],

@@ -8,12 +8,12 @@ integer decisions against 40 OR-Library instances.
 
 ## Quick start
 
-From a checkout with Python 3.11 or newer, install the package and run the
+From a checkout with [uv](https://docs.astral.sh/uv/), install the package and run the
 open-source HiGHS solver. No commercial license is needed.
 
 ```bash
-python -m pip install -e .
-pmedian-benchmark --solver highs --instances pmed2 --mode both --no-plots
+uv sync --locked
+uv run --locked pmedian-benchmark --solver highs --instances pmed2 --mode both --no-plots
 ```
 
 Both models should return **4088.5** for the LP relaxation and **4093** for
@@ -35,7 +35,7 @@ direct-model timing comparison.
 
 - Open [radius.html](docs/radius.html) locally to change the facility budget.
 - Run the [worked example](notebooks/radius.ipynb) or [Python script](examples/solve.py).
-- Reprice every stored facility set with `python benchmarks/audit.py`.
+- Reprice every stored facility set with `uv run --locked python benchmarks/audit.py`.
 - See the [guide](docs/guide.md) for model equations, Gurobi, Benders and checkpointing.
 
 ## Development
@@ -43,7 +43,16 @@ direct-model timing comparison.
 Source lives in [src/pmedian](src/pmedian), including [datasets](src/pmedian/datasets),
 [formulations](src/pmedian/formulations), [algorithms](src/pmedian/algorithms),
 [solvers](src/pmedian/solvers), [analysis](src/pmedian/analysis) and
-[visualization](src/pmedian/visualization). Run `python -m unittest discover`
-after installation. Optional extras are `ml`, `notebooks` and `gurobi`.
+[visualization](src/pmedian/visualization). Run the suite with pytest. Optional backend tests skip when their dependencies are absent.
+
+```bash
+uv run --locked pytest
+uv run --locked --extra ml pytest
+uv run --locked --extra ml --extra gurobi pytest  # requires a Gurobi license
+uv run --locked --extra notebooks jupyter lab
+```
+
+Commit `uv.lock` alongside dependency changes. CI tests the built package with
+the ML extra on Python 3.11 and 3.12.
 
 [MIT license](LICENSE) · [Citation](CITATION.cff) · [OR-Library data source](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html)

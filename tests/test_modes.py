@@ -1,17 +1,17 @@
-import unittest
+import pytest
 from itertools import combinations
 
 from importlib.util import find_spec
 
 
-class ModeTests(unittest.TestCase):
-    @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
+class TestMode:
+    @pytest.mark.skipif(not find_spec("gurobipy"), reason="Gurobi is optional")
     def test_gurobi(self):
         from pmedian.formulations.classical import p_median
         from pmedian.formulations.radius import p_median_reformulation
         self.check_gap(p_median, p_median_reformulation)
 
-    @unittest.skipUnless(find_spec("highspy"), "HiGHS is optional")
+    @pytest.mark.skipif(not find_spec("highspy"), reason="HiGHS is optional")
     def test_highs(self):
         from pmedian.solvers.highs import p_median, p_median_reformulation
         self.check_gap(p_median, p_median_reformulation)
@@ -33,20 +33,19 @@ class ModeTests(unittest.TestCase):
 
         optimum = min(cost(s) for s in combinations(range(8), 3))
         for model in (p_median, p_median_reformulation):
-            with self.subTest(model=model.__name__):
-                _, bound, _, weights = model(*args)
-                _, objective, _, sites = model(*args, mode="integer")
-                self.assertAlmostEqual(bound, 5)
-                self.assertAlmostEqual(sum(weights.values()), 3)
-                self.assertTrue(any(0 < w < 1 for w in weights.values()))
-                self.assertLess(bound, objective)
-                self.assertAlmostEqual(objective, optimum)
-                self.assertEqual(len(sites), 3)
-                self.assertEqual(cost(sites), optimum)
-                with self.assertRaises(ValueError):
-                    model(*args, mode="unknown")
+            _, bound, _, weights = model(*args)
+            _, objective, _, sites = model(*args, mode="integer")
+            assert bound == pytest.approx(5, abs=1e-7)
+            assert sum(weights.values()) == pytest.approx(3, abs=1e-7)
+            assert any(0 < w < 1 for w in weights.values())
+            assert bound < objective
+            assert objective == pytest.approx(optimum, abs=1e-7)
+            assert len(sites) == 3
+            assert cost(sites) == optimum
+            with pytest.raises(ValueError):
+                model(*args, mode="unknown")
 
-    @unittest.skipUnless(find_spec("gurobipy"), "Gurobi is optional")
+    @pytest.mark.skipif(not find_spec("gurobipy"), reason="Gurobi is optional")
     def test_sparse_shells(self):
         from pmedian.formulations.strengthened import p_median_reformulation as sparse
         from pmedian.formulations.radius import p_median_reformulation as cumulative
@@ -57,5 +56,4 @@ class ModeTests(unittest.TestCase):
             for p in range(1, len(d) + 1):
                 args = len(d), 0, p, d, levels, list(map(len, levels)), levels[-1]
                 for mode in ("lp", "integer"):
-                    self.assertAlmostEqual(sparse(*args, mode=mode)[1],
-                                           cumulative(*args, mode=mode)[1])
+                    assert sparse(*args, mode=mode)[1] == pytest.approx(cumulative(*args, mode=mode)[1], abs=1e-7)

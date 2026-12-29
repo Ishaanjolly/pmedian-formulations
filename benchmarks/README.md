@@ -19,13 +19,13 @@ objective. Each shell links only to its predecessor and sites in that shell.
 
 ## Reproduce
 
-From an installed checkout, run `python benchmarks/audit.py` to rebuild the
+From an installed checkout, run `uv run --locked python benchmarks/audit.py` to rebuild the
 features and reprice all 40 sets of zero-based sites without Gurobi. The audit
 checks costs against the original graphs and the reference values. It checks
 that bounds are plausible but does not re-solve the relaxations.
 
 To regenerate solutions with a suitable Gurobi license, run
-`pmedian-benders --output results/benders`. The raw snapshot was generated
+`uv run --locked --extra gurobi pmedian-benders --output results/benders`. The raw snapshot was generated
 with Gurobi 14.0.0 on an Apple M1, one thread per solve, zero MIP gaps, 7200 s
 limit, using the algorithm in commit 9d4e9d1. Each timing is a single
 observation including cut generation and LP and integer phases. Other jobs

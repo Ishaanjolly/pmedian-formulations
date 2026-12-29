@@ -1,23 +1,30 @@
-# P-Median with radius reformulation
+# pmedian-radius
 
-Choose **p** facilities to minimize total travel distance. Compare assignment
-and radius models in Python, inspect fractional LP solutions, and verify
-integer decisions against 40 OR-Library instances.
+[![Tests](https://github.com/Ishaanjolly/P-median-with-radius-reformulation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Ishaanjolly/P-median-with-radius-reformulation/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-315b81)](pyproject.toml)
+[![License MIT](https://img.shields.io/badge/license-MIT-12675e)](LICENSE)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ishaanjolly/P-median-with-radius-reformulation/blob/main/notebooks/medoids.ipynb)
 
-[Interactive example](docs/radius.html) · [Notebook](notebooks/radius.ipynb) · [Benchmark results](benchmarks/README.md) · [Formulation guide](docs/guide.md)
+**Pick p locations that minimize total distance to the nearest one.**
+Choose warehouses from candidate sites or representative records from a dataset.
+Solve both problems in Python with the open-source HiGHS solver, then explore
+how radius generation and Benders decomposition change the optimization.
 
-Compare [enhanced two-phase Benders](docs/guide.md#enhanced-two-phase-benders) with the [original multi-cut solver on 40 graphs](benchmarks/README.md#enhanced-two-phase-benders).
+[Interactive demo](docs/radius.html) · [Clustering notebook](notebooks/medoids.ipynb) · [Benchmark data](benchmarks/README.md) · [Algorithm guide](docs/guide.md)
 
-Explore [ZEBRA-style dynamic reliability branching](docs/guide.md#dynamic-reliability-branching) and the [40 paired integer solves](benchmarks/README.md#zebra-style-branching-vs-adaptive-generation).
+## What changes when you generate only the radii you need?
 
-The radius model follows Sergio García, Martine Labbé and Alfredo Marín
-(2011), [Solving Large p-Median Problems with a Radius Formulation](https://doi.org/10.1287/ijoc.1100.0418),
-*INFORMS Journal on Computing*, 23(4), 546–556.
+![Across 40 instances adaptive generation used 248,933 of 950,059 deficit variables. Enhanced Benders took 36.14 seconds versus 57.08 seconds for the original.](benchmarks/overview.png)
 
-## Quick start
+Both experiments recovered **40 of 40 published integer optima**.
+The left chart counts variables before presolve. The right compares two
+Benders implementations in one paired run on an Apple M1 with one Gurobi
+thread. Enhanced Benders was faster on 39 graphs. [See the exception, timings and methodology](benchmarks/README.md#enhanced-two-phase-benders).
 
-From a checkout with [uv](https://docs.astral.sh/uv/), install the package and run the
-open-source HiGHS solver. No commercial license is needed.
+## Solve your first instance
+
+From a checkout with [uv](https://docs.astral.sh/uv/), run both the assignment
+and radius formulations. No commercial license or data download is needed.
 
 ```bash
 uv sync --locked
@@ -25,7 +32,7 @@ uv run --locked pmedian-benchmark --solver highs --instances pmed2 --mode both -
 ```
 
 Both models should return **4088.5** for the LP relaxation and **4093** for
-the integer problem. To save CSV and JSON, append `--output results/example`.
+the integer problem. Append `--output results/example` to save CSV and JSON.
 
 ```python
 from pmedian import load_instance, radius
@@ -34,46 +41,63 @@ seconds, cost, iterations, sites = radius(*load_instance("pmed2"), mode="integer
 print(cost, sorted(sites))
 ```
 
-## Adaptive radius generation
+Download [radius.html](docs/radius.html) and open it locally to vary the
+facility budget and see which distance increments contribute to the cost.
+For a worked mathematical example, open the [radius notebook](notebooks/radius.ipynb).
 
-[Run the adaptive solver](docs/guide.md#adaptive-radius-generation) with Gurobi
-or [inspect the 80 results](benchmarks/README.md#adaptive-radius-generation).
-Across 40 integer runs it generated 248,933 of 950,059 possible deficit
-variables and matched every published optimum. The LP runs matched all
-40 independently computed Benders bounds.
+## Select representative observations
 
-## Explore the results
+A medoid is an actual row of your dataset. Fit the scikit-learn-compatible
+estimator on a small dataset with `uv run --locked --extra ml python examples/medoids.py`.
 
-All 40 [Benders solutions](benchmarks/benders.json) match the published
-integer costs. On 22 instances the LP already attains that cost. The largest
-relative gap is 1.021% on pmed38. These are separate from the ongoing
-direct-model timing comparison.
+```python
+from pmedian.cluster import PMedianClustering
+from sklearn.datasets import make_blobs
 
-- Open [radius.html](docs/radius.html) locally to change the facility budget.
-- Run the [worked example](notebooks/radius.ipynb) or [Python script](examples/solve.py).
-- Reprice every stored facility set with `uv run --locked python benchmarks/audit.py`.
-- See the [guide](docs/guide.md) for model equations, Gurobi, Benders and checkpointing.
+X, _ = make_blobs(n_samples=30, centers=3, random_state=42)
+model = PMedianClustering(n_clusters=3, metric="euclidean").fit(X)
+print(model.medoid_indices_)  # [12 21 28]
+print(model.predict([[0, 0]]))
+```
+
+[Explore the assignments](notebooks/medoids.ipynb) and check the cost with a
+second formulation. The example uses a dense distance matrix, so memory grows
+quadratically with sample count. Colab installs a pinned GitHub revision and
+requires public access to the repository.
+
+## Compare solvers
+
+| Approach | Backend | What to investigate |
+|---|---|---|
+| [Assignment and radius](docs/guide.md) | HiGHS or Gurobi | Compare LP bounds, integer choices and model sizes |
+| [Adaptive radius generation](docs/guide.md#adaptive-radius-generation) | Gurobi | Generate distance increments only when needed |
+| [ZEBRA-style search](docs/guide.md#dynamic-reliability-branching) | Gurobi LPs | Inspect branching choices and [root-only cases](benchmarks/README.md#zebra-style-branching-vs-adaptive-generation) |
+| [Two-phase Benders](docs/guide.md#enhanced-two-phase-benders) | Gurobi | Compare rounding, cut reduction and variable fixing |
+
+The research implementations adapt [García, Labbé and Marín (2011)](https://doi.org/10.1287/ijoc.1100.0418)
+and [Durán-Mateluna, Ales and Elloumi (2023)](https://www.sciencedirect.com/science/article/pii/S0377221722008864).
+The guide describes differences from the authors’ implementations. Reproducing
+the advanced runs requires a suitable Gurobi license. Audit the published
+solutions without one.
+
+```bash
+uv run --locked python benchmarks/audit.py
+uv run --locked python benchmarks/audit_adaptive.py
+uv run --locked python benchmarks/audit_zebra.py
+uv run --locked python benchmarks/plot_overview.py
+```
 
 ## Development
-
-Source lives in [src/pmedian](src/pmedian), including [datasets](src/pmedian/datasets),
-[formulations](src/pmedian/formulations), [algorithms](src/pmedian/algorithms),
-[solvers](src/pmedian/solvers), [analysis](src/pmedian/analysis) and
-[visualization](src/pmedian/visualization). Run the suite with pytest. Optional backend tests skip when their dependencies are absent.
 
 ```bash
 uv run --locked pytest
 uv run --locked --extra ml pytest
-uv run --locked --extra ml --extra gurobi pytest  # requires a Gurobi license
-uv run --locked --extra notebooks jupyter lab
+uv run --locked --extra ml --extra gurobi pytest
+uv run --locked --extra notebooks --extra ml jupyter lab
 ```
 
-Commit `uv.lock` alongside dependency changes. CI tests the built package with
-the ML extra on Python 3.11 and 3.12.
+CI tests the installed package on Python 3.11 and 3.12. Tests for unavailable
+optional solvers skip. Keep `uv.lock` in sync and use NumPy-style docstrings.
+See [source](src/pmedian), [examples](examples) and [tests](tests).
 
-[MIT license](LICENSE) · [Citation](CITATION.cff) · [OR-Library data source](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html)
-
-Use NumPy-style docstrings for Python modules, classes and functions.
-Document array shapes, units, return values and solver-specific behavior
-where relevant. Run `uv run --locked pytest tests/test_docstrings.py` to
-check coverage and parameter names without loading a solver.
+[MIT license](LICENSE) · [Cite the software](CITATION.cff) · [OR-Library source](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html) · [Dataset license](src/pmedian/datasets/data/LICENSE)

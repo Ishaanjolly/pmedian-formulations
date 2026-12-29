@@ -46,6 +46,4 @@ Source lives in [src/pmedian](src/pmedian), including [datasets](src/pmedian/dat
 [visualization](src/pmedian/visualization). Run `python -m unittest discover`
 after installation. Optional extras are `ml`, `notebooks` and `gurobi`.
 
-Earlier scripts have moved into the package. See the [migration table](docs/migration.md).
-
 [MIT license](LICENSE) · [Citation](CITATION.cff) · [OR-Library data source](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html)

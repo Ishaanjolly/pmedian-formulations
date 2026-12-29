@@ -135,3 +135,47 @@ Integer mode solves the LP first, switches openings to binary, then repeats
 the coverage test after each restricted MIP solve. Its time and round count
 include the LP phase. A round means one optimization, including the final
 one. No benchmark reference is used to warm-start or terminate a solve.
+
+## Dynamic reliability branching
+
+Use the ZEBRA-style search for **integer** decisions. Gurobi solves continuous
+relaxations. Python controls the tree, so the method can choose the branching
+variable itself. For LP-only work use the adaptive solver above.
+
+```python
+from pmedian import load_instance
+from pmedian.algorithms.zebra import solve
+
+result = solve(load_instance("pmed6"), initial_radii=3)
+print(result["objective"], result["facilities"], result["probes"])
+```
+
+The search builds on the radius approach of [García, Labbé and Marín
+(2011)](https://doi.org/10.1287/ijoc.1100.0418) and the branching rule in
+[the authors' ZEBRA research materials](https://sites.google.com/site/sergiogarciaquiles/the-p-median-facility-location-problem).
+It uses the following conventions.
+
+1. Reoptimize at each node until the first omitted threshold is covered
+   for every customer. Keep added shell rows globally. Round the largest
+   p openings and reprice them to get a feasible incumbent.
+2. For each fractional site maintain separate mean bound gains per unit of
+   movement toward zero and one. Use the average over observed sites for a
+   missing direction, starting at one. Require at least
+   $\max(1,\lfloor(\log_{10} n)^2\rfloor)$ observations in **each** direction.
+3. Rank by the product of predicted gains floored at 0.001. If any product
+   falls below 1 plus tolerance, use 99% of the smaller gain and 1% of the
+   larger. Compare reliable candidates against two-direction LP probes of
+   unreliable candidates. Each probe restores the parent basis and uses at
+   most 75 simplex iterations on the restricted model.
+4. Start lookahead at half the reliability threshold rounded up. An improvement
+   at the last opportunity expands it, while a run of non-improvements shrinks
+   it. This implementation caps lookahead at twice its initial value.
+5. Visit the child nearest to the fractional decision first, depth first.
+   Update pseudocosts again from solved children. Probe estimates never prune
+   a node. Only certified node bounds can do so, rounded up within tolerance
+   when every distance is integral.
+
+This implementation uses Gurobi, sparse shell prefixes and a simple rounding
+incumbent. It does not reproduce the original CPLEX driver or POPSTAR heuristic.
+The comparison measures the two complete integer solvers. It cannot isolate
+the effect of the branching rule alone.

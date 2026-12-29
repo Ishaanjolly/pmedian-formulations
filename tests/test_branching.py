@@ -32,3 +32,19 @@ def test_dynamic_lookahead_and_reliability():
     assert rule.lookahead == 2
     assert rule.reliable_choices == 1
     assert rule.probes == 6
+
+
+def test_benchmark_verification():
+    """Reject invalid site decisions, tree counts and timing ratios."""
+    from benchmarks.audit_zebra import verify
+    from pmedian.datasets.synthetic import from_points
+
+    instance = from_points([[0], [5819]], 1)
+    row = dict(instance="pmed1", n=2, p=1, optimum=5819, root_bound=5819,
+               adaptive_sites=[0], zebra_sites=[1], adaptive_seconds=2, zebra_seconds=1,
+               adaptive_over_zebra=2, nodes=1, branches=0, zebra_lp_solves=1,
+               reliable_choices=0, limited_probes=0, probes=0)
+    verify(row, instance, 5819)
+    for invalid in (dict(zebra_sites=[2]), dict(nodes=2), dict(adaptive_over_zebra=0)):
+        with pytest.raises(ValueError):
+            verify(dict(row, **invalid), instance, 5819)

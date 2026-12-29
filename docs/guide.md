@@ -179,3 +179,17 @@ This implementation uses Gurobi, sparse shell prefixes and a simple rounding
 incumbent. It does not reproduce the original CPLEX driver or POPSTAR heuristic.
 The comparison measures the two complete integer solvers. It cannot isolate
 the effect of the branching rule alone.
+
+### How closely does this follow ZEBRA?
+
+The [authors' implementation notes](https://sites.google.com/site/sergiogarciaquiles/the-p-median-facility-location-problem)
+describe C++ with CPLEX 11.0 and POPSTAR for an initial solution on some
+instances. Here the tree runs in Python and Gurobi solves the node LPs.
+The adaptive solver and our ZEBRA-style solver share the same radius generator.
+
+The reference C++ headers we inspected initialize a maximum lookahead in
+`root_node.h`, but the increment in `ReliabilityChooseBranchingy` in
+`model_functions.h` does not enforce it. Our implementation enforces that
+maximum. Even with identical LP bounds, this can change which facilities get
+probed. Matching the optimum checks solution quality. It does not establish
+that the two implementations visited the same nodes or chose the same branches.

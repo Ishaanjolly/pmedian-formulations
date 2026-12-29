@@ -1,5 +1,46 @@
 # OR-Library benchmark
 
+## ZEBRA-style branching vs adaptive generation
+
+Both solvers matched all 40 published optima. The ZEBRA-style solver was
+faster on 34 graphs, but adaptive generation finished the suite sooner.
+On pmed36 and pmed38 alone, the custom tree took about 112 extra seconds.
+
+| ZEBRA-style search | Graphs | ZEBRA-style wins | Adaptive total (s) | ZEBRA-style total (s) | Median adaptive / ZEBRA-style |
+|---|---:|---:|---:|---:|---:|
+| All | 40 | 34 | 162.56 | 254.77 | 1.77× |
+| Root only | 21 | 20 | 6.58 | 2.75 | 2.24× |
+| Branched | 19 | 14 | 155.98 | 252.01 | 1.48× |
+
+Across 485 branching decisions, 321 selected a facility already considered
+reliable. Of 1,590 directional LP probes, 1,340 reached the iteration limit.
+Probe scores guide selection and never certify pruning.
+
+[Paired CSV](zebra.csv) · [Decisions and counters](zebra.json) · [Algorithm and differences from ZEBRA](../docs/guide.md#dynamic-reliability-branching)
+
+![Adaptive wall time divided by ZEBRA-style wall time for each instance, with branched trees highlighted](zebra.png)
+
+Each integer solver started with three radii per customer and used one
+Gurobi 14.0.0 thread on an Apple M1. We warmed up Gurobi once and alternated
+which solver ran first. Timings include the root relaxation and exclude graph
+loading and external verification. Other workloads overlapped this single
+pass. Treat small differences as provisional.
+
+Both methods generate radii adaptively. The baseline uses Gurobi's integer
+optimizer. The ZEBRA-style solver manages its own tree and incumbent.
+Only the branched subset exercised the branching rule. A controlled test
+of that rule would keep the tree code fixed and swap the selection policy.
+
+Reproduce with a Gurobi license for the solves. The audit and plot work
+without a license. The audit recomputes both costs from the saved zero-based
+facility indices and checks the ZEBRA-style root bounds against Benders.
+
+```sh
+uv run --locked --extra gurobi python benchmarks/run_zebra.py --output benchmarks/zebra
+uv run --locked python benchmarks/audit_zebra.py
+uv run --locked python benchmarks/plot_zebra.py
+```
+
 ## Adaptive radius generation
 
 [80 runs](adaptive.csv) · [Opening weights, prefix lengths and bounds](adaptive-certificates.json) · [Algorithm](../docs/guide.md#adaptive-radius-generation)

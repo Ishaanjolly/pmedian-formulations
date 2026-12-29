@@ -22,6 +22,7 @@ jobs:
           uv run --no-sync pytest -v
           uv run --no-sync python benchmarks/audit.py
           uv run --no-sync python benchmarks/audit_adaptive.py
+          uv run --no-sync python benchmarks/audit_zebra.py
       - name: Verify bundled graph data outside checkout
         working-directory: ${{ runner.temp }}
         run: '"$GITHUB_WORKSPACE/.venv/bin/pmedian-benchmark" --solver highs --mode both --instances pmed1 --no-plots'

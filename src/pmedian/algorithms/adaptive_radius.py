@@ -106,12 +106,7 @@ def solve(instance, *, mode="integer", initial_radii=3, timeout=7200, verbose=Fa
             or d.shape != (n, n) or not np.isfinite(d).all() or np.any(d.min(axis=1) != 0)):
         raise ValueError("Invalid instance, mode, radius count or timeout")
 
-    order = d.argsort(axis=1)
-    sorted_d = np.take_along_axis(d, order, axis=1)
-    levels = [np.unique(row) for row in sorted_d]
-    full = np.array([len(row) - 1 for row in levels])
-    active = np.zeros(n, dtype=int)
-    target = np.minimum(initial_radii, full)
+    prefixes = Prefixes(d, initial_radii)
     bounds = []
     binary = False
     with gp.Model() as model:
@@ -123,17 +118,8 @@ def solve(instance, *, mode="integer", initial_radii=3, timeout=7200, verbose=Fa
         model.Params.IntFeasTol = 1e-8
         y = list(model.addVars(n, ub=1).values())
         model.addConstr(gp.quicksum(y) == p)
-        previous = [1.0] * n
         while True:
-            for i in np.flatnonzero(target > active):
-                row = levels[i]
-                for k in range(active[i], target[i]):
-                    z = model.addVar(obj=float(row[k + 1] - row[k]))
-                    shell = np.flatnonzero(d[i] == row[k])
-                    model.addConstr(z + gp.quicksum(y[j] for j in shell) >= previous[i])
-                    previous[i] = z
-                active[i] = target[i]
-
+            prefixes.extend(model, y)
             remaining = timeout - (perf_counter() - start)
             if remaining <= 0:
                 raise TimeoutError("Adaptive radius budget exhausted")
@@ -150,13 +136,7 @@ def solve(instance, *, mode="integer", initial_radii=3, timeout=7200, verbose=Fa
             if abs(weights.sum() - p) > 1e-6:
                 raise RuntimeError("Invalid opening mass")
 
-            # Fractional service fills one unit in increasing distance order.
-            mass = np.cumsum(weights[order], axis=1)
-            first = (mass >= 1 - 1e-8).argmax(axis=1)
-            cap = sorted_d[np.arange(n), first]
-            required = np.array([np.searchsorted(row, r) for row, r in zip(levels, cap)])
-            if np.any(required > active):
-                target = np.maximum(active, required)
+            if prefixes.needs_expansion(weights):
                 continue
 
             sites = None
@@ -164,14 +144,83 @@ def solve(instance, *, mode="integer", initial_radii=3, timeout=7200, verbose=Fa
                 sites = tuple(np.flatnonzero(weights).tolist())
                 cost = float(d[:, sites].min(axis=1).sum())
             else:
-                cost = float((np.diff(sorted_d) * np.maximum(0, 1 - mass[:, :-1])).sum())
+                cost = float((np.diff(prefixes.sorted_d) * np.maximum(0, 1 - prefixes.mass[:, :-1])).sum())
             if not np.isclose(cost, bounds[-1], rtol=1e-9, atol=1e-5):
                 raise RuntimeError(f"Full cost {cost} disagrees with bound {bounds[-1]}")
             if mode == "lp" or binary:
-                return AdaptiveResult(cost, sites, tuple(weights.tolist()), tuple(active.tolist()),
-                                      int(full.sum()), tuple(bounds), perf_counter() - start)
+                return AdaptiveResult(cost, sites, tuple(weights.tolist()), tuple(prefixes.active.tolist()),
+                                      int(prefixes.full.sum()), tuple(bounds), perf_counter() - start)
             binary = True
             for var in y:
                 var.VType = gp.GRB.BINARY
             model.Params.Cuts = 0
             model.Params.Presolve = 0
+
+class Prefixes:
+    """Keep a shared monotone set of radius rows across restricted solves.
+
+    Parameters
+    ----------
+    d : numpy.ndarray
+        Customer-to-site distance matrix.
+    initial_radii : int
+        Initial number of increments per customer.
+    """
+
+    def __init__(self, d, initial_radii):
+        """Index sorted sites and distinct distance levels.
+
+        Parameters
+        ----------
+        d : numpy.ndarray
+            Square distance matrix.
+        initial_radii : int
+            Initial maximum prefix length.
+        """
+        self.d = d
+        self.order = d.argsort(axis=1)
+        self.sorted_d = np.take_along_axis(d, self.order, axis=1)
+        self.levels = [np.unique(row) for row in self.sorted_d]
+        self.full = np.array([len(row) - 1 for row in self.levels])
+        self.active = np.zeros(len(d), dtype=int)
+        self.target = np.minimum(initial_radii, self.full)
+        self.previous = [1.0] * len(d)
+
+    def extend(self, model, y):
+        """Append pending shell variables and rows to the live model.
+
+        Parameters
+        ----------
+        model : gurobipy.Model
+            Restricted optimization model.
+        y : list of gurobipy.Var
+            Facility opening variables.
+        """
+        for i in np.flatnonzero(self.target > self.active):
+            row = self.levels[i]
+            for k in range(self.active[i], self.target[i]):
+                z = model.addVar(obj=float(row[k + 1] - row[k]))
+                shell = np.flatnonzero(self.d[i] == row[k])
+                model.addConstr(z + gp.quicksum(y[j] for j in shell) >= self.previous[i])
+                self.previous[i] = z
+            self.active[i] = self.target[i]
+
+    def needs_expansion(self, weights):
+        """Schedule all missing increments through the first covering distance.
+
+        Parameters
+        ----------
+        weights : numpy.ndarray
+            Current LP or integer opening values.
+
+        Returns
+        -------
+        bool
+            Whether another restricted optimization is necessary.
+        """
+        self.mass = np.cumsum(weights[self.order], axis=1)
+        first = (self.mass >= 1 - 1e-8).argmax(axis=1)
+        cap = self.sorted_d[np.arange(len(weights)), first]
+        required = np.array([np.searchsorted(row, r) for row, r in zip(self.levels, cap)])
+        self.target = np.maximum(self.active, required)
+        return bool(np.any(self.target > self.active))

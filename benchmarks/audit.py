@@ -29,8 +29,11 @@ def audit():
     results = json.loads((HERE / "benders.json").read_text())
     if [r["instance"] for r in results] != list(OPTIMA):
         raise ValueError("Expected all 40 instances in order")
+    enhanced = json.loads((HERE / "two_phase.json").read_text())
+    if [r["instance"] for r in enhanced] != list(OPTIMA):
+        raise ValueError("Expected 40 enhanced Benders solutions")
     rows = []
-    for r in results:
+    for index, (r, other) in enumerate(zip(results, enhanced)):
         name = r["instance"]
         n, _, p, d, *_ = load_instance(name)
         sites = r["sites"]
@@ -43,6 +46,17 @@ def audit():
         bound = r["lp_bound"]
         if not 0 <= bound <= cost + 1e-5:
             raise ValueError(f"Invalid relaxation for {name}")
+        chosen = other["sites"]
+        if (other["n"] != n or other["p"] != p or len(chosen) != p
+                or len(set(chosen)) != p or not set(chosen).issubset(range(n))
+                or not close(d[:, chosen].min(axis=1).sum(), cost)
+                or not close(other["objective"], cost) or not close(other["lp_bound"], bound)
+                or other["upper_bound"] < cost - 1e-5
+                or other["enhanced_first"] != bool(index % 2)
+                or not 0 < other["phase_one_seconds"] <= other["seconds"]
+                or other["baseline_seconds"] <= 0 or not 0 <= other["fixed"] <= n
+                or not 0 <= other["removed"] <= other["cuts"] - other["lazy"]):
+            raise ValueError(f"Invalid enhanced Benders result for {name}")
         gap = 0 if close(cost, bound) else 100 * (cost - bound) / cost
         rows.append(dict(instance=name, optimum=cost, lp=bound, gap_percent=gap, **features(d, p)))
     export(rows, HERE / "structure")

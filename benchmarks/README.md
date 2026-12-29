@@ -1,5 +1,30 @@
 # OR-Library benchmark
 
+## Enhanced two-phase Benders
+
+[Paired timings](two_phase.csv) · [Facility sets and counters](two_phase.json) · [Method and limitations](../docs/guide.md#enhanced-two-phase-benders)
+
+Both versions matched all 40 published optima and agreed on every LP bound.
+The enhanced variant took **36.14 s** versus **57.08 s** for the original
+multi-cut solver, a 36.7% reduction in total wall time. It was faster on 39
+graphs. The exception was pmed18. The median paired baseline-to-enhanced
+time ratio was 1.37×.
+
+The enhanced solver fixed 12,406 opening variables across the suite, removed
+13,165 master cuts and added 2,243 lazy cuts. Phase one took 4.61 s in total.
+Counts are summed across graphs. Each pair used the same distance matrix
+with alternating solve order, one Gurobi 14.0.0 thread and a shared Apple M1.
+This single pass compares the two Benders variants. The ZEBRA-style experiment
+below ran separately, so its timings are outside this paired comparison.
+
+```sh
+uv run --locked --extra gurobi python benchmarks/run_two_phase.py
+```
+
+The runner saves new results in `results/two_phase.{json,csv}`. Run
+`uv run --locked python benchmarks/audit.py` to verify the published snapshots
+without Gurobi.
+
 ## ZEBRA-style branching vs adaptive generation
 
 Both solvers matched all 40 published optima. The ZEBRA-style solver was

@@ -91,6 +91,32 @@ It checks the final site count, recomputes the cost and verifies it against
 the published optimum. Timings include cut generation and both solve phases,
 so they are not directly comparable to the solver-only times in `pmedian-benchmark`.
 
+### Enhanced two-phase Benders
+
+Use `benders(d, p, enhanced=True)` or add `--enhanced` to the CLI.
+Use `mode="lp"` in Python to stop after the continuous phase.
+
+```bash
+uv run --locked --extra gurobi pmedian-benders --enhanced --instances pmed6 --output results/enhanced
+```
+
+This adapts [Durán-Mateluna, Ales and Elloumi (2023)](https://www.sciencedirect.com/science/article/pii/S0377221722008864),
+following [Section 3.4 and Algorithm 3 of the preprint](https://arxiv.org/pdf/2111.13405).
+
+1. Seed a cut for each customer from a greedy feasible opening set. Scan
+   sorted facilities in doubling prefixes until each customer sees one unit
+   of opening mass. Whenever the evaluated relaxation improves, round the
+   largest p openings and keep the cheapest feasible assignment.
+2. For each customer, remove cuts beyond its largest tight radius. Fix a
+   variable at its LP bound when moving to the opposite bound would raise
+   the reduced-cost lower bound above the incumbent. Pass the best rounded
+   solution to Gurobi and separate lazy cuts at integer candidates.
+
+This version uses greedy insertion instead of POPSTAR and Gurobi instead
+of CPLEX. It retains dense distances and sorted indices, so storage scales
+with customers times candidate sites. The OR-Library experiments cover up
+to 900 sites and do not establish performance at the paper's largest scale.
+
 ## Sparse distance shells
 
 `pmedian.formulations.strengthened.p_median_reformulation` has the same signature as the cumulative

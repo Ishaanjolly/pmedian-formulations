@@ -6,6 +6,8 @@ integer decisions against 40 OR-Library instances.
 
 [Interactive example](docs/radius.html) · [Notebook](notebooks/radius.ipynb) · [Benchmark results](benchmarks/README.md) · [Formulation guide](docs/guide.md)
 
+Compare [enhanced two-phase Benders](docs/guide.md#enhanced-two-phase-benders) with the [original multi-cut solver on 40 graphs](benchmarks/README.md#enhanced-two-phase-benders).
+
 Explore [ZEBRA-style dynamic reliability branching](docs/guide.md#dynamic-reliability-branching) and the [40 paired integer solves](benchmarks/README.md#zebra-style-branching-vs-adaptive-generation).
 
 The radius model follows Sergio García, Martine Labbé and Alfredo Marín

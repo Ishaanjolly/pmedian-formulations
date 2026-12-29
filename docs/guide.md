@@ -2,6 +2,11 @@
 
 ## Explore the radius formulation
 
+The cumulative model follows [García, Labbé and Marín (2011)](https://doi.org/10.1287/ijoc.1100.0418).
+The HiGHS and Gurobi implementations build all distance thresholds up front.
+The paper also describes a column-generation algorithm embedded in
+branch-and-bound, which these implementations do not reproduce.
+
 Open [the interactive explorer](radius.html) locally in a browser. It works offline.
 Change the facility budget and inspect any of the eight customers.
 

@@ -38,6 +38,12 @@ def p_median_reformulation(n, m, p, d, D, Gi, temp, *, mode="lp"):
     openings : dict or set
         Site weights in LP mode or zero-based open site indices in integer
         mode.
+
+    References
+    ----------
+    .. [1] García, S., Labbé, M., and Marín, A. (2011). Solving Large
+       p-Median Problems with a Radius Formulation. INFORMS Journal on
+       Computing, 23(4), 546–556. https://doi.org/10.1287/ijoc.1100.0418
     """
     kind = opening_type(mode)
     with gp.Model() as model:

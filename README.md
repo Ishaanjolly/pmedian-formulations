@@ -6,6 +6,10 @@ integer decisions against 40 OR-Library instances.
 
 [Interactive example](docs/radius.html) · [Notebook](notebooks/radius.ipynb) · [Benchmark results](benchmarks/README.md) · [Formulation guide](docs/guide.md)
 
+The radius model follows Sergio García, Martine Labbé and Alfredo Marín
+(2011), [Solving Large p-Median Problems with a Radius Formulation](https://doi.org/10.1287/ijoc.1100.0418),
+*INFORMS Journal on Computing*, 23(4), 546–556.
+
 ## Quick start
 
 From a checkout with [uv](https://docs.astral.sh/uv/), install the package and run the

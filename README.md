@@ -30,6 +30,14 @@ seconds, cost, iterations, sites = radius(*load_instance("pmed2"), mode="integer
 print(cost, sorted(sites))
 ```
 
+## Adaptive radius generation
+
+[Run the adaptive solver](docs/guide.md#adaptive-radius-generation) with Gurobi
+or [inspect the 80 results](benchmarks/README.md#adaptive-radius-generation).
+Across 40 integer runs it generated 248,933 of 950,059 possible deficit
+variables and matched every published optimum. The LP runs matched all
+40 independently computed Benders bounds.
+
 ## Explore the results
 
 All 40 [Benders solutions](benchmarks/benders.json) match the published

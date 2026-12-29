@@ -101,3 +101,37 @@ for fixed openings the smallest deficits are the positive parts of one minus
 cumulative opening mass, which satisfy all shell inequalities. Thus this
 strengthens the extended constraints without improving the optimal LP bound.
 Each opening appears at most once per customer in these rows.
+
+## Adaptive radius generation
+
+Install the Gurobi extra and use a license that supports the instance size.
+The algorithm generates **prefixes of sparse shell constraints**. It does
+not reproduce the custom search tree or reliability branching of ZEBRA.
+
+```python
+from pmedian import load_instance
+from pmedian.algorithms.adaptive_radius import solve
+
+instance = load_instance("pmed2")
+for mode in ("lp", "integer"):
+    result = solve(instance, mode=mode, initial_radii=3)
+    print(mode, result.objective, result.generated_radii, result.full_radii)
+    print(result.generation_rounds, result.facilities)
+```
+
+Each customer starts with at most three increments. At a restricted optimum,
+let k be the number included. If the sites at distance at most D[k] carry
+less than one unit of opening mass, extend the prefix through the first
+distance that reaches one. Each addition creates a deficit variable and
+a constraint linking it to the previous deficit and openings at that shell.
+
+Omitting nonnegative costs and their constraints gives a lower bound.
+Once every customer reaches one unit at or before D[k], setting all omitted
+deficits to zero is feasible and preserves cost. This certifies equality
+with the full optimum within solver tolerances. The implementation checks
+that cost independently before returning. A timeout raises an exception.
+
+Integer mode solves the LP first, switches openings to binary, then repeats
+the coverage test after each restricted MIP solve. Its time and round count
+include the LP phase. A round means one optimization, including the final
+one. No benchmark reference is used to warm-start or terminate a solve.

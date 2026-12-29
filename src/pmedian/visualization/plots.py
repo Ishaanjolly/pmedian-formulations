@@ -1,7 +1,16 @@
+"""Plot iteration counts and runtime comparisons."""
+
 from pathlib import Path
 
 
 def plot_matches(rows):
+    """Save and display five plots for a single solver and mode.
+
+    Parameters
+    ----------
+    rows : list of dict
+        Nonempty sequence of benchmark records with matching fields.
+    """
     import matplotlib.pyplot as plt
 
     output = Path("Image") / rows[0]["Solver"] / rows[0]["Mode"]

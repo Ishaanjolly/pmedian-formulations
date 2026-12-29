@@ -1,3 +1,5 @@
+"""Check geometry generation and medoid estimation."""
+
 import pytest
 from importlib.util import find_spec
 from itertools import combinations
@@ -8,7 +10,10 @@ from pmedian.datasets.synthetic import from_points, generate_points
 
 
 class TestPoint:
+    """Check geometry generation and medoid estimation."""
+
     def test_families(self):
+        """Check point generator reproducibility and invalid facility budgets."""
         for family in ("ring", "uniform", "grid", "clustered"):
             x = generate_points(8, family=family, seed=5)
             np.testing.assert_equal(x, generate_points(8, family=family, seed=5))
@@ -18,6 +23,7 @@ class TestPoint:
 
     @pytest.mark.skipif(not find_spec("sklearn"), reason="install the ml extra")
     def test_medoids(self):
+        """Compare estimator predictions with exhaustive medoid selection."""
         from pmedian.cluster import PMedianClustering
         from sklearn.base import clone
         x = generate_points(8)

@@ -14,6 +14,18 @@ HERE = Path(__file__).resolve().parent
 
 
 def audit():
+    """Reprice saved site sets and export the verified structural summaries.
+
+    Returns
+    -------
+    list of dict
+        Verified costs, LP gaps and structural features for all instances.
+
+    Raises
+    ------
+    ValueError
+        The snapshot is incomplete or a reference check fails.
+    """
     results = json.loads((HERE / "benders.json").read_text())
     if [r["instance"] for r in results] != list(OPTIMA):
         raise ValueError("Expected all 40 instances in order")

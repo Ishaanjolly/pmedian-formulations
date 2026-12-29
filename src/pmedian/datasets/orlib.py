@@ -6,7 +6,21 @@ import numpy as np
 
 
 def generate_params(path: str, verbose=False):
-    """Return n, m, p, shortest paths, sorted radii, counts and legacy last row."""
+    """Load a bundled graph and compute all-pairs shortest paths.
+
+    Parameters
+    ----------
+    path : str
+        Bundled instance stem, for example "pmed2".
+    verbose : bool
+        Enable diagnostic output.
+
+    Returns
+    -------
+    tuple
+        Vertex count, edge count, facility budget, distance matrix, sorted
+        distance levels, level counts and the last level list.
+    """
     source = Path(__file__).with_name("data") / f"{path}.txt"
     with open(source, encoding="utf-8") as stream:
         n, m, p = map(int, stream.readline().split())
@@ -25,7 +39,22 @@ def generate_params(path: str, verbose=False):
 
 
 def floyd_marshall(distance_matrix):
-    """Compute all-pairs shortest paths in place using Floyd-Warshall."""
+    """Compute all-pairs shortest paths in place using Floyd-Warshall.
+
+    Parameters
+    ----------
+    distance_matrix : numpy.ndarray
+        Square cost matrix updated in place. Missing arcs have infinite cost.
+
+    Returns
+    -------
+    numpy.ndarray
+        The input matrix containing shortest-path distances.
+
+    Notes
+    -----
+    The matrix is modified in place. Use a copy to retain the input.
+    """
     via = np.empty_like(distance_matrix)
     for k in range(distance_matrix.shape[0]):
         np.add(distance_matrix[:, k:k + 1], distance_matrix[k, :], out=via)

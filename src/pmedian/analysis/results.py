@@ -7,6 +7,15 @@ from tempfile import NamedTemporaryFile
 
 
 def export(rows, prefix):
+    """Replace CSV and JSON snapshots with the supplied records.
+
+    Parameters
+    ----------
+    rows : list of dict
+        Nonempty sequence of benchmark records with matching fields.
+    prefix : str or pathlib.Path
+        Output path without the CSV or JSON extension.
+    """
     for suffix in (".csv", ".json"):
         path = Path(str(prefix) + suffix)
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -28,7 +37,27 @@ def export(rows, prefix):
 
 
 def load_checkpoint(prefix, solver, requests):
-    """Continue only an ordered prefix of the requested comparisons."""
+    """Read an ordered prefix of a benchmark run.
+
+    Parameters
+    ----------
+    prefix : str or pathlib.Path
+        Output path without the CSV or JSON extension.
+    solver : str
+        Backend name recorded in the checkpoint.
+    requests : sequence of tuple
+        Ordered pairs of instance names and optimization modes.
+
+    Returns
+    -------
+    list of dict
+        Validated prefix of the requested comparisons.
+
+    Raises
+    ------
+    ValueError
+        Run metadata differs or a saved check failed.
+    """
     path = Path(str(prefix) + ".json")
     rows = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(rows, list) or len(rows) > len(requests):

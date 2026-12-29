@@ -4,6 +4,23 @@ import gurobipy as gp
 
 
 def opening_type(mode):
+    """Select the variable type for opening decisions.
+
+    Parameters
+    ----------
+    mode : {"lp", "integer"}
+        Relax opening decisions or require exactly p binary openings.
+
+    Returns
+    -------
+    str
+        Gurobi type code for continuous or binary openings.
+
+    Raises
+    ------
+    ValueError
+        The mode is neither lp nor integer.
+    """
     if mode == "lp":
         return gp.GRB.CONTINUOUS
     if mode == "integer":
@@ -12,6 +29,34 @@ def opening_type(mode):
 
 
 def solve(model, openings, mode):
+    """Optimize the model and extract decisions only after optimality.
+
+    Parameters
+    ----------
+    model : gurobipy.Model
+        Gurobi model being solved.
+    openings : mapping
+        Zero-based site indices mapped to Gurobi opening variables.
+    mode : {"lp", "integer"}
+        Relax opening decisions or require exactly p binary openings.
+
+    Returns
+    -------
+    seconds : float
+        Solver runtime in seconds, excluding Python model construction.
+    objective : float
+        Optimal service cost for the selected mode.
+    iterations : float
+        Reported simplex iteration count.
+    openings : dict or set
+        Site weights in LP mode or zero-based open site indices in integer
+        mode.
+
+    Raises
+    ------
+    RuntimeError
+        The solver failed to certify an optimum.
+    """
     model.Params.TimeLimit = 7200
     model.Params.Threads = 1
     if mode == "integer":

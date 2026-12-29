@@ -56,3 +56,8 @@ Commit `uv.lock` alongside dependency changes. CI tests the built package with
 the ML extra on Python 3.11 and 3.12.
 
 [MIT license](LICENSE) · [Citation](CITATION.cff) · [OR-Library data source](https://people.brunel.ac.uk/~mastjjb/jeb/orlib/pmedinfo.html)
+
+Use NumPy-style docstrings for Python modules, classes and functions.
+Document array shapes, units, return values and solver-specific behavior
+where relevant. Run `uv run --locked pytest tests/test_docstrings.py` to
+check coverage and parameter names without loading a solver.

@@ -4,7 +4,27 @@ import numpy as np
 
 
 def generate_points(n=20, *, family="grid", seed=0):
-    """Generate an n by 2 coordinate array with a local random generator."""
+    """Sample two-dimensional customer and candidate coordinates.
+
+    Parameters
+    ----------
+    n : int
+        Number of points to generate.
+    family : {"grid", "uniform", "clustered", "ring"}
+        Distribution used to place the points.
+    seed : int or None
+        Seed for the local NumPy generator.
+
+    Returns
+    -------
+    numpy.ndarray of shape (n, 2)
+        Coordinates of the generated sites.
+
+    Raises
+    ------
+    ValueError
+        The sample count or distribution is invalid.
+    """
     if not isinstance(n, (int, np.integer)) or n < 1:
         raise ValueError("n must be a positive integer")
     rng = np.random.default_rng(seed)
@@ -24,7 +44,28 @@ def generate_points(n=20, *, family="grid", seed=0):
 
 
 def from_points(points, p, *, metric="manhattan"):
-    """Build parameters accepted by either formulation, without graph parsing."""
+    """Build p-median inputs from a sample matrix.
+
+    Parameters
+    ----------
+    points : array_like of shape (n, k)
+        Rows used as both customers and candidate sites.
+    p : int
+        Number of facilities to open.
+    metric : {"manhattan", "euclidean"}
+        Distance used to compare samples.
+
+    Returns
+    -------
+    tuple
+        Vertex count, edge count, facility budget, distance matrix, sorted
+        distance levels, level counts and the last level list.
+
+    Raises
+    ------
+    ValueError
+        The data, metric or facility budget is invalid.
+    """
     x = np.asarray(points, dtype=float)
     if x.ndim != 2 or not x.size or not np.isfinite(x).all():
         raise ValueError("Expected a finite, nonempty sample by feature array")

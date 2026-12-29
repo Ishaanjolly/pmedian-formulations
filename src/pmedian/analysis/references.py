@@ -14,11 +14,36 @@ OPTIMA = {f"pmed{i}": cost for i, cost in enumerate((
 
 
 def close(a, b):
+    """Compare two costs using relative and absolute tolerances.
+
+    Parameters
+    ----------
+    a : float
+        First objective value.
+    b : float
+        Second objective value.
+
+    Returns
+    -------
+    bool
+        Whether the difference is within relative or absolute solver
+        tolerance.
+    """
     return isclose(a, b, rel_tol=1e-9, abs_tol=1e-6)
 
 
 def validate(row, params, solutions):
-    """Check both models, independently pricing integer facility decisions."""
+    """Check both models, independently pricing integer facility decisions.
+
+    Parameters
+    ----------
+    row : dict
+        Comparison record updated in place with validation results.
+    params : tuple
+        Seven model inputs returned by load_instance.
+    solutions : tuple
+        Opening decisions from the classical and radius models, in order.
+    """
     costs = [row[f"{model} objective"] for model in ("Classical", "Radius")]
     issues = [] if close(*costs) else ["MISMATCH"]
     optimum = OPTIMA.get(row["Instance"])

@@ -4,6 +4,26 @@ import numpy as np
 
 
 def features(d, p):
+    """Count variables, rows and matrix nonzeros before presolve.
+
+    Parameters
+    ----------
+    d : array_like of shape (n, n)
+        Nonnegative customer-to-site distances with zero diagonal.
+    p : int
+        Number of facilities to open.
+
+    Returns
+    -------
+    dict
+        Geometry statistics, auxiliary variable reduction and model sizes
+        before presolve.
+
+    Raises
+    ------
+    ValueError
+        Distances are invalid or the diagonal is nonzero.
+    """
     d = np.asarray(d)
     n = len(d)
     if d.shape != (n, n) or n == 0 or not np.isfinite(d).all() or d.min() < 0 or np.any(d.diagonal()):

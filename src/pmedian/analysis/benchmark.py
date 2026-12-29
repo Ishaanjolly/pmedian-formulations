@@ -10,6 +10,26 @@ INSTANCES = tuple(f"pmed{i}" for i in range(1, 41))
 
 
 def compare(name, params, classical, radius, mode="lp"):
+    """Compare both formulations and check the resulting objectives.
+
+    Parameters
+    ----------
+    name : str
+        Instance identifier used to look up a reference cost.
+    params : tuple
+        Seven model inputs returned by load_instance.
+    classical : callable
+        Assignment solver accepting the model inputs and mode.
+    radius : callable
+        Radius solver accepting the same inputs as the assignment solver.
+    mode : {"lp", "integer"}
+        Relax opening decisions or require exactly p binary openings.
+
+    Returns
+    -------
+    dict
+        Objectives, iteration counts, solve times and validation fields.
+    """
     t1, obj1, it1, sites1 = classical(*params, mode=mode)
     t2, obj2, it2, sites2 = radius(*params, mode=mode)
     row = {
@@ -23,6 +43,7 @@ def compare(name, params, classical, radius, mode="lp"):
 
 
 def main():
+    """Compare the selected solver and modes from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--solver", choices=("gurobi", "highs"), default="gurobi")
     parser.add_argument("--mode", choices=("lp", "integer", "both"), default="lp")

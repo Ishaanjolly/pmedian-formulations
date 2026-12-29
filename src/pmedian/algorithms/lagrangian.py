@@ -6,7 +6,32 @@ from ..formulations.radius import p_median_reformulation as solve_radius
 
 
 def p_median_lagrangian(n, p, d, D, Gi, lambda_ik):
-    """Build a relaxed model. Multipliers and deficit indices start at one."""
+    """Build the relaxation with one-based radius multipliers.
+
+    Parameters
+    ----------
+    n : int
+        Number of customers and candidate sites.
+    p : int
+        Number of facilities to open.
+    d : array_like of shape (n, n)
+        Nonnegative customer-to-site distances with zero diagonal.
+    D : sequence of sequences
+        Distinct distances for each customer in ascending order.
+    Gi : sequence of int
+        Number of distinct distance levels for each customer.
+    lambda_ik : dict of dict
+        Nonnegative multipliers indexed by customer and one-based threshold.
+
+    Returns
+    -------
+    model : gurobipy.Model
+        Unsolved relaxation owned by the caller.
+    z : dict
+        Deficit variables by customer and threshold.
+    y : gurobipy.tupledict
+        Binary opening variables by site.
+    """
     model = gp.Model()
     y = model.addVars(n, vtype=gp.GRB.BINARY)
     z = {i: model.addVars(range(1, Gi[i]), vtype=gp.GRB.BINARY) for i in range(n)}
@@ -23,12 +48,72 @@ def p_median_lagrangian(n, p, d, D, Gi, lambda_ik):
 
 
 def p_median_reformulation(n, p, d, D, Gi):
-    """Return the integer reference cost used in the subgradient step."""
+    """Return the integer reference cost used in the subgradient step.
+
+Parameters
+----------
+n : int
+    Number of customers and candidate sites.
+p : int
+    Number of facilities to open.
+d : array_like of shape (n, n)
+    Nonnegative customer-to-site distances with zero diagonal.
+D : sequence of sequences
+    Distinct distances for each customer in ascending order.
+Gi : sequence of int
+    Number of distinct distance levels for each customer.
+
+Returns
+-------
+float
+    Optimal integer service cost.
+
+    Parameters
+    ----------
+    n : int
+        Number of customers and candidate sites.
+    p : int
+        Number of facilities to open.
+    d : array_like of shape (n, n)
+        Nonnegative customer-to-site distances with zero diagonal.
+    D : sequence of sequences
+        Distinct distances for each customer in ascending order.
+    Gi : sequence of int
+        Number of distinct distance levels for each customer.
+
+    Returns
+    -------
+    float
+        Optimal integer service cost.
+    """
     return solve_radius(n, None, p, d, D, Gi, None, mode="integer")[1]
 
 
 def subgradient_optimization(Gi, n, p, d, D, max_iter=1000, epsilon=1e-6):
-    """Return dual bounds, stopping at the original 1.5% relative gap target."""
+    """Update nonnegative multipliers until the gap reaches 1.5 percent.
+
+    Parameters
+    ----------
+    Gi : sequence of int
+        Number of distinct distance levels for each customer.
+    n : int
+        Number of customers and candidate sites.
+    p : int
+        Number of facilities to open.
+    d : array_like of shape (n, n)
+        Nonnegative customer-to-site distances with zero diagonal.
+    D : sequence of sequences
+        Distinct distances for each customer in ascending order.
+    max_iter : int
+        Maximum number of subgradient updates.
+    epsilon : float
+        Absolute stopping tolerance for the gap and subgradient norm.
+
+    Returns
+    -------
+    list of float
+        One lower bound per completed iteration, in solve order.
+    """
     upper = p_median_reformulation(n, p, d, D, Gi)
     multipliers = {i: {k: 0.01 for k in range(1, Gi[i])} for i in range(n)}
     history = []

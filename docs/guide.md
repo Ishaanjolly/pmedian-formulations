@@ -74,6 +74,62 @@ the JSON snapshot. Keep the input files, solver version and code unchanged.
 The runner checks the solver name, instance order, mode and validation status,
 but cannot detect changes to your environment or data.
 
+## Weighted clustering and custom distances
+
+Install the ML extra with `uv sync --locked --extra ml`. Both the radius and
+classical formulations use HiGHS. For features, choose Manhattan (default)
+or Euclidean distance. For routes, embeddings or another dissimilarity,
+pass a precomputed matrix.
+
+```python
+import numpy as np
+from pmedian.cluster import PMedianClustering
+
+# Three sites on a line, with demand concentrated at the last one.
+D = np.array([[0, 2, 5], [2, 0, 3], [5, 3, 0]])
+w = np.array([1, 1, 4])
+model = PMedianClustering(1, metric="precomputed")
+model.fit(D, sample_weight=w)
+print(model.medoid_indices_)               # [2]
+print(model.transform([[4, 2, 1]]))       # [[1.]]
+print(model.score(D, sample_weight=w))     # -8.0
+assert np.isclose(model.score(D, sample_weight=w), -model.objective_)
+```
+
+- Fit with a finite, nonnegative square matrix. Entry `D[i, j]` is the cost
+  from observation i to candidate j. The diagonal must be zero. Directed
+  costs are allowed. In this mode `cluster_centers_` is `None`.
+- To predict, transform or score a new batch, supply one column per original
+  training observation in its original order, including zero-weight rows.
+  For feature metrics, pass the original feature columns instead.
+- `sample_weight` supplies one nonnegative demand per observation. Zero-weight
+  rows are omitted from optimization but still get a label. At least
+  `n_clusters` rows must have positive weight.
+- `transform` returns raw distances with shape `(n_queries, n_clusters)`.
+  Column j corresponds to `medoid_indices_[j]`. Feature-based medoids are
+  ordered lexicographically by coordinates. Precomputed medoids are ordered
+  by training index. Ties in prediction go to the first column.
+- `score` returns the negative sum of nearest distances. Supply evaluation
+  weights explicitly, even on the training set. Larger scores are better.
+  Compare on the same observations and weights at a fixed cluster count.
+  Increasing the cluster budget can improve this objective by construction.
+
+Use the estimator as a feature transformer in a scikit-learn pipeline.
+
+```python
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from pmedian.cluster import PMedianClustering
+
+pipeline = make_pipeline(StandardScaler(), PMedianClustering(2))
+features = pipeline.fit_transform([[0], [1], [8], [10]])
+assert features.shape == (4, 2)
+```
+
+Run `uv run --locked --extra ml pytest tests/test_cluster.py` for the official
+estimator checks and dedicated tests of directed distances, cross-validation
+and weighting.
+
 ## Multi-cut Benders decomposition
 
 With Gurobi installed, run the following from the repository root.

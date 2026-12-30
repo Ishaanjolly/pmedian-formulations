@@ -65,6 +65,11 @@ second formulation. The example uses a dense distance matrix, so memory grows
 quadratically with sample count. Colab installs a pinned GitHub revision and
 requires public access to the repository.
 
+Use `sample_weight` to represent demand, `transform(X)` to build distance
+features, and `score(X)` for negative total distance. With
+`metric="precomputed"`, pass a square training matrix and query distances
+to every training row. See the [weighted example and pipeline](docs/guide.md#weighted-clustering-and-custom-distances).
+
 ## Compare solvers
 
 | Approach | Backend | What to investigate |

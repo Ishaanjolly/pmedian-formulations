@@ -1,5 +1,7 @@
 # pmedian-formulations
 
+[![PyPI version](https://img.shields.io/pypi/v/pmedian-formulations)](https://pypi.org/project/pmedian-formulations/)
+[![Monthly PyPI downloads](https://img.shields.io/pypi/dm/pmedian-formulations)](https://pypistats.org/packages/pmedian-formulations)
 [![Tests](https://github.com/Ishaanjolly/pmedian-formulations/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Ishaanjolly/pmedian-formulations/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-315b81)](pyproject.toml)
 [![License MIT](https://img.shields.io/badge/license-MIT-12675e)](LICENSE)

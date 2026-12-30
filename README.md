@@ -56,7 +56,7 @@ from sklearn.datasets import make_blobs
 
 X, _ = make_blobs(n_samples=30, centers=3, random_state=42)
 model = PMedianClustering(n_clusters=3, metric="euclidean").fit(X)
-print(model.medoid_indices_)  # [12 21 28]
+print(model.medoid_indices_)  # [21 28 12]
 print(model.predict([[0, 0]]))
 ```
 

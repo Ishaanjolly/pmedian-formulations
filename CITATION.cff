@@ -1,10 +1,10 @@
 cff-version: 1.2.0
 message: "Please cite this software if you use it in your research."
-title: "P-Median with Radius Reformulation"
+title: "pmedian-formulations: Exact facility location and clustering"
 type: software
 authors:
   - family-names: Jolly
     given-names: Ishaan
-repository-code: "https://github.com/Ishaanjolly/P-median-with-radius-reformulation"
+repository-code: "https://github.com/Ishaanjolly/pmedian-formulations"
 license: MIT
 version: 0.1.0

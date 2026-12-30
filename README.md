@@ -1,9 +1,9 @@
-# pmedian-radius
+# pmedian-formulations
 
-[![Tests](https://github.com/Ishaanjolly/P-median-with-radius-reformulation/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Ishaanjolly/P-median-with-radius-reformulation/actions/workflows/tests.yml)
+[![Tests](https://github.com/Ishaanjolly/pmedian-formulations/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Ishaanjolly/pmedian-formulations/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-315b81)](pyproject.toml)
 [![License MIT](https://img.shields.io/badge/license-MIT-12675e)](LICENSE)
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ishaanjolly/P-median-with-radius-reformulation/blob/main/notebooks/medoids.ipynb)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Ishaanjolly/pmedian-formulations/blob/main/notebooks/medoids.ipynb)
 
 **Pick p locations that minimize total distance to the nearest one.**
 Choose warehouses from candidate sites or representative records from a dataset.

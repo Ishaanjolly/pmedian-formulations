@@ -22,7 +22,7 @@ pmedian-benchmark = "pmedian.analysis.benchmark:main"
 pmedian-benders = "pmedian.algorithms.benders:main"
 
 [project.urls]
-Repository = "https://github.com/Ishaanjolly/P-median-with-radius-reformulation"
+Repository = "https://github.com/Ishaanjolly/pmedian-formulations"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/pmedian"]

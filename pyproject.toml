@@ -1,9 +1,9 @@
 [build-system]
-requires = ["hatchling>=1.25"]
+requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "pmedian-radius"
+name = "pmedian-formulations"
 version = "0.1.0"
 description = "Compare assignment, radius and decomposition approaches to discrete p-median"
 readme = "README.md"

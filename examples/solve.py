@@ -1,4 +1,4 @@
-"""Run with uv run --locked python examples/solve.py after installing pmedian-radius."""
+"""Run with uv run --locked python examples/solve.py after installing pmedian-formulations."""
 
 from pmedian import load_instance, radius
 
